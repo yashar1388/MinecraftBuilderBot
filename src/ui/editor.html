@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Builder · Editor</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family:'Monocraft'; font-weight:400; src:url(/fonts/monocraft.ttf) format('truetype'); font-display:swap }
+@font-face { font-family:'Monocraft'; font-weight:700; src:url(/fonts/monocraft-bold.ttf) format('truetype'); font-display:swap }
+@font-face { font-family:'Noto Sans'; font-weight:400 800; src:url(/fonts/notosans.woff2) format('woff2'); font-display:swap }
+:root {
+  --page:#171615; --nav:#262423; --card:#262423; --raised:#3d3938; --line:#4f4a48; --field-line:#8a8481;
+  --text:#ffffff; --muted:#c3bdba; --faint:#a39d9a;
+  --green:#3c8527; --green-hi:#52a535; --green-lo:#2a641c; --green-text:#6cc349;
+  --red:#b3261e; --red-hi:#d9473e; --red-lo:#801a14; --red-text:#ff9a90;
+  --gold:#ffc42b; --blue:#339cd7;
+  --pix:'Monocraft','Courier New',monospace; --body:'Noto Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --navh:62px; --side:340px;
+}
+* { box-sizing:border-box }
+html, body { height:100% }
+body { margin:0; font:400 15px/1.45 var(--body); color:var(--text); background:var(--page); overflow:hidden }
+h1,h2,h3,button,.brand,.navtabs a,.pix { -webkit-font-smoothing:none; font-smooth:never; text-rendering:optimizeSpeed; font-kerning:none }
+.hidden { display:none !important }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+
+/* top bar, same as the build page */
+.topnav { height:var(--navh); background:var(--nav); box-shadow:0 4px 0 rgba(0,0,0,.25); position:relative; z-index:5 }
+.topnav > div { height:100%; padding:0 16px; display:flex; align-items:center; gap:18px }
+.brand { display:flex; align-items:center; gap:12px; font:700 22px/1 var(--pix); color:#fff; text-decoration:none } .brand .logo { width:30px; height:34px }
+.navtabs { display:flex; gap:4px; height:100%; align-items:stretch; margin-left:10px }
+.navtabs a { display:flex; align-items:center; padding:0 14px; font:700 14px var(--pix); color:var(--muted); text-decoration:none; border-bottom:4px solid transparent; text-transform:uppercase }
+.navtabs a:hover { color:#fff } .navtabs a[aria-current] { color:#fff; border-bottom-color:var(--green-text) }
+.projname { margin-left:auto; display:flex; align-items:center; gap:10px }
+.projname input { width:220px; height:38px; font:700 15px var(--body); color:#fff; background:var(--page); border:2px solid var(--line); padding:0 10px }
+.projname input:hover { border-color:var(--field-line) }
+.saved { font-size:13px; color:var(--faint); white-space:nowrap }
+
+/* app layout */
+.app { height:calc(100vh - var(--navh)); display:grid; grid-template-columns:144px minmax(0,1fr) var(--side) }
+@media (max-width:980px) { :root { --side:300px } }
+
+/* tool rail */
+.tools { background:var(--nav); border-right:2px solid var(--raised); padding:8px 6px; display:flex; flex-direction:column; gap:6px; overflow-y:auto }
+.tools .sep { height:2px; background:var(--raised); margin:4px 2px }
+.tool { width:100%; min-height:40px; height:48px; padding:0 7px; display:flex; gap:8px; align-items:center; font:600 14px var(--body); text-transform:none; position:relative; background:var(--page); border:2px solid var(--line); box-shadow:none; cursor:pointer }
+.tool span.i { width:26px; height:26px; display:block } .tool svg { width:100%; height:100%; display:block }
+.tool:hover { border-color:#b3adaa; background:#201e1d }
+.tool[aria-pressed=true] { border-color:var(--green-text); background:#1d2a19; box-shadow:inset 0 -4px 0 var(--green) }
+.tool kbd { margin-left:auto; font:700 11px var(--pix); color:var(--faint) }
+.tool:disabled { opacity:.35; cursor:not-allowed }
+
+/* viewport */
+.view { position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; background:#0f0e0e }
+.vbar { display:flex; align-items:center; gap:14px; padding:8px 12px; background:var(--card); border-bottom:2px solid var(--raised); flex-wrap:wrap }
+.seg { display:flex } .seg button { padding:8px 12px; font-size:13px; box-shadow:none; border:2px solid var(--line); background:var(--page) } .seg button + button { border-left:0 }
+.seg button[aria-pressed=true] { background:#243a1d; border-color:var(--green-text); box-shadow:inset 0 -3px 0 var(--green) }
+.seg button[aria-pressed=true] + button { border-left:2px solid var(--green-text) }
+.layerctl { display:flex; align-items:center; gap:8px; font:700 13px var(--body) } .layerctl .lbl { font:700 13px var(--pix); color:var(--muted); text-transform:uppercase }
+.layerctl input[type=number] { width:64px; height:34px; font:700 15px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); text-align:center; padding:0 4px }
+.layerctl button { padding:6px 10px; font-size:15px; box-shadow:none; border:2px solid var(--line) }
+input[type=range] { -webkit-appearance:none; appearance:none; width:150px; height:24px; background:transparent; cursor:pointer }
+input[type=range]::-webkit-slider-runnable-track { height:8px; background:var(--page); border:2px solid var(--line) }
+input[type=range]::-moz-range-track { height:8px; background:var(--page); border:2px solid var(--line) }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:22px; margin-top:-9px; background:var(--green); border:2px solid var(--green-lo); box-shadow:inset 0 3px 0 var(--green-hi) }
+input[type=range]::-moz-range-thumb { width:12px; height:20px; border-radius:0; background:var(--green); border:2px solid var(--green-lo) }
+.chk { display:flex; gap:8px; align-items:center; cursor:pointer; font-size:14px; user-select:none }
+.chk input { appearance:none; width:20px; height:20px; margin:0; background:var(--page); border:2px solid var(--field-line); display:grid; place-items:center; cursor:pointer; flex:none }
+.chk input:checked { background:var(--green); border-color:var(--green-text) }
+.chk input:checked::after { content:''; width:10px; height:10px; background:#fff; clip-path:polygon(0 55%,18% 40%,38% 62%,82% 12%,100% 28%,38% 100%) }
+.vbar .right { margin-left:auto; display:flex; gap:6px }
+.iconbtn { padding:0; width:38px; height:38px; display:grid; place-items:center; box-shadow:none; border:2px solid var(--line); background:var(--page) } .iconbtn svg { width:22px; height:22px }
+.iconbtn:hover:not(:disabled) { border-color:#b3adaa }
+
+.canvases { flex:1; min-height:0; display:grid; grid-template-columns:1fr; position:relative }
+.canvases.both { grid-template-columns:1fr 1fr } .canvases.both .pane + .pane { border-left:2px solid var(--raised) }
+.pane { position:relative; min-width:0; min-height:0; overflow:hidden }
+.pane canvas { position:absolute; inset:0; width:100%; height:100%; display:block; outline:none }
+#gl { cursor:crosshair } #grid2d { cursor:crosshair; background:#1a1918 }
+.pane .tag { position:absolute; left:10px; top:10px; font:700 12px var(--pix); color:#fff; background:rgba(23,22,21,.82); padding:5px 8px; border:2px solid var(--raised); pointer-events:none; text-transform:uppercase }
+.hud { position:absolute; left:10px; bottom:84px; font:600 13px var(--body); color:#fff; background:rgba(23,22,21,.85); padding:6px 10px; border:2px solid var(--raised); pointer-events:none; max-width:calc(100% - 20px) }
+.hud:empty { display:none }
+.compass { position:absolute; right:12px; top:12px; width:58px; height:58px; border-radius:50%; background:rgba(23,22,21,.8); border:2px solid var(--raised); pointer-events:none }
+.compass i { position:absolute; left:50%; top:50%; font:700 12px var(--pix); font-style:normal; color:var(--muted); transform:translate(-50%,-50%) } .compass i.n { color:var(--red-text) }
+.toast { position:absolute; left:50%; top:16px; transform:translateX(-50%); background:#2f2814; border:2px solid var(--gold); color:#fff1c4; padding:8px 14px; font:600 14px var(--body); z-index:4; pointer-events:none; max-width:80% }
+.toast.bad { background:#2e1815; border-color:var(--red-hi); color:#ffe1dd }
+.empty { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none } .empty div { text-align:center; background:rgba(23,22,21,.85); padding:16px 22px; border:2px solid var(--raised) }
+.empty b { font:700 18px var(--pix); display:block } .empty span { color:var(--muted); font-size:14px }
+
+/* hotbar */
+.hotbar { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:0; padding:4px; background:rgba(23,22,21,.9); border:2px solid #0d0d0d; box-shadow:inset 0 0 0 2px #555 ; z-index:3 }
+.slot { width:56px; height:56px; padding:0; position:relative; display:grid; place-items:center; background:#8b8b8b33; border:3px solid #5a5654; box-shadow:none; margin:0 -1.5px; cursor:pointer }
+.slot:hover { background:#ffffff1a } .slot canvas { width:38px; height:42px; image-rendering:pixelated; position:static }
+.slot.on { border-color:#fff; z-index:1; box-shadow:0 0 0 2px #0d0d0d }
+.slot kbd { position:absolute; left:3px; top:1px; font:700 10px var(--pix); color:#d6d0cd; text-shadow:1px 1px #000 }
+.slot.erase canvas { opacity:.3 }
+
+/* sidebar */
+.side { background:var(--card); border-left:2px solid var(--raised); display:flex; flex-direction:column; min-height:0 }
+.sidescroll { flex:1; overflow-y:auto; padding:0 16px 16px }
+.sect { border-bottom:2px solid var(--raised); padding:16px 0 }
+.sect > h2 { font:700 16px/1.2 var(--pix); margin:0 0 12px; display:flex; align-items:center; gap:10px; text-transform:none }
+.sect > h2 small { margin-left:auto; font:400 12px var(--body); color:var(--faint); -webkit-font-smoothing:antialiased }
+.search { width:100%; height:36px; font:400 14px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 10px; margin-bottom:10px }
+.palette { display:grid; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); gap:6px }
+.pblock { padding:4px 0 2px; height:62px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:var(--page); border:2px solid var(--line); box-shadow:none; cursor:pointer; font:600 10px/1.1 var(--body); text-transform:none; color:var(--muted); overflow:hidden }
+.pblock canvas { width:32px; height:36px; image-rendering:pixelated }
+.pblock:hover { border-color:#b3adaa } .pblock.on { border-color:var(--green-text); background:#1d2a19; box-shadow:inset 0 -3px 0 var(--green) }
+.pblock span { max-width:100%; padding:0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.subh { font:700 12px var(--pix); color:var(--green-text); margin:14px 0 8px; text-transform:uppercase }
+.hint { color:var(--muted); font-size:13px; line-height:1.45; margin:6px 0 0 }
+.hint b { color:#fff }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.row + .row { margin-top:8px }
+.opts { display:grid; gap:10px }
+.num { display:flex; align-items:center; gap:8px; font-size:14px } .num input { width:70px; height:34px; font:700 14px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 8px }
+.xyz { display:grid; grid-template-columns:auto repeat(3,1fr); gap:6px; align-items:center; font:600 13px var(--body) }
+.xyz input { width:100%; min-width:0; height:32px; font:700 14px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 6px }
+.xyz .h { font:700 11px var(--pix); color:var(--faint); text-align:center }
+.xyz b { font:700 12px var(--pix); color:var(--gold) }
+.btns { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px }
+.btns.two { grid-template-columns:1fr 1fr }
+button { font:700 13px/1 var(--pix); text-transform:uppercase; color:#fff; padding:11px 10px; border:2px solid var(--page); cursor:pointer; background:var(--raised); border-radius:0; box-shadow:inset 0 -3px 0 #292524, inset 0 3px 0 #544e4c }
+button:hover:not(:disabled) { background:#4a4543 }
+button:active:not(:disabled) { transform:translateY(1px) }
+button:disabled { background:#34302f; color:#8a8481; box-shadow:none; cursor:not-allowed }
+button.go { background:var(--green); box-shadow:inset 0 -5px 0 var(--green-lo), inset 0 5px 0 var(--green-hi) } button.go:hover:not(:disabled) { background:#459a2e }
+button.danger { background:var(--red); box-shadow:inset 0 -5px 0 var(--red-lo), inset 0 5px 0 var(--red-hi) } button.danger:hover:not(:disabled) { background:#c42d24 }
+button.flat { background:var(--page); border:2px solid var(--line); box-shadow:none } button.flat:hover:not(:disabled) { border-color:#b3adaa; background:#201e1d }
+.dpad { display:grid; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(2,34px); gap:4px }
+.dpad button { padding:0; font-size:12px }
+.movebox { display:flex; gap:14px; align-items:flex-start; margin-top:12px }
+.movebox .side2 { display:grid; gap:6px; flex:1 }
+.selinfo { font:600 13px var(--body); color:var(--muted); margin-top:8px } .selinfo b { color:#fff }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+.stat { background:var(--page); border:2px solid var(--raised); padding:8px 10px } .stat b { font:700 15px var(--pix); display:block } .stat span { font-size:12px; color:var(--muted) }
+.mats { margin:10px 0 0; padding:0; list-style:none; display:grid; gap:3px; font-size:13px; max-height:180px; overflow:auto }
+.mats li { display:flex; gap:8px; align-items:center } .mats li canvas { width:16px; height:18px; image-rendering:pixelated } .mats li em { margin-left:auto; font-style:normal; color:var(--muted); font-variant-numeric:tabular-nums }
+.buildbar { padding:14px 16px 16px; border-top:2px solid var(--raised); background:var(--nav) }
+.buildbar button.go { width:100%; padding:18px 12px; font-size:16px }
+.buildbar .hint { text-align:center; margin-top:8px }
+select { height:34px; font:600 14px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 8px; border-radius:0 }
+option { background:#262423 }
+
+/* dialogs */
+dialog { background:var(--card); color:var(--text); border:2px solid var(--raised); padding:24px; max-width:560px; width:calc(100% - 32px); max-height:calc(100vh - 40px); overflow:auto }
+dialog::backdrop { background:rgba(0,0,0,.72) }
+dialog h3 { font:700 22px/1.3 var(--pix); margin:0 0 6px; display:flex; align-items:center; gap:12px } dialog h3 .ic { width:36px; height:36px; flex:none }
+dialog .lead { color:var(--muted); margin:0 0 6px }
+dialog .acts { display:flex; gap:10px; justify-content:flex-end; margin-top:22px; flex-wrap:wrap }
+dialog .acts button { padding:14px 16px }
+.field { display:block; margin-top:14px } .field > span:first-child { font:700 13px var(--body); display:block; margin-bottom:5px }
+.field input[type=text], .field input[type=number] { width:100%; height:40px; font:400 15px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 10px }
+.field input.bad { border-color:var(--red-hi) }
+.trio { display:grid; grid-template-columns:repeat(3,1fr); gap:8px } .trio label span { font:600 12px var(--body); color:var(--muted); display:block; margin-bottom:4px }
+.trio input { width:100%; height:40px; font:400 15px var(--body); color:#fff; background:var(--page); border:2px solid var(--field-line); padding:0 8px }
+.modes { display:grid; gap:8px; margin-top:10px }
+.modes label { display:flex; gap:12px; align-items:flex-start; padding:12px; background:var(--page); border:2px solid var(--line); cursor:pointer }
+.modes label:hover { border-color:#b3adaa } .modes input { position:absolute; opacity:0; pointer-events:none }
+.modes label:has(input:checked) { border-color:var(--green-text); background:#1d2a19; box-shadow:inset 0 -4px 0 var(--green) }
+.modes label:has(input:focus-visible) { outline:3px solid var(--gold); outline-offset:2px }
+.modes .ic { width:30px; height:30px; flex:none } .modes b { font:700 14px var(--pix); display:block; -webkit-font-smoothing:none } .modes small { display:block; color:var(--muted); font-size:13px; margin-top:2px }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:0 10px }
+.err { color:var(--red-text); font-size:13px; font-weight:600; margin-top:8px } .err:empty { display:none }
+.note { margin-top:14px; padding:10px 12px; background:#2f2814; border:2px solid var(--gold); color:#fff1c4; font-size:13px }
+.xpbar { height:22px; background:var(--page); border:2px solid var(--line); position:relative; overflow:hidden; margin-top:14px }
+.xpfill { position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(#8fe063,#6cc349 45%,#3c8527); transition:width .6s linear }
+.xpbar::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(0,0,0,.5) 12px 14px) }
+.xpbar.indet .xpfill { width:30% !important; animation:slide 1.6s steps(12) infinite } @keyframes slide { from { left:-30% } to { left:100% } }
+.runlog { margin-top:10px; font:600 13px/1.5 'Courier New',monospace; color:var(--muted); background:var(--page); border:2px solid var(--raised); padding:8px 10px; max-height:110px; overflow:auto; white-space:pre-wrap }
+.runstate { font:700 18px var(--pix); margin-top:6px } .runstate.ok { color:var(--green-text) } .runstate.bad { color:var(--red-text) }
+.keys { display:grid; grid-template-columns:max-content 1fr; gap:6px 14px; font-size:14px; margin-top:12px } .keys kbd { font:700 12px var(--pix); background:var(--page); border:2px solid var(--line); padding:2px 6px; white-space:nowrap }
+.pane canvas { touch-action:none }
+.activeTool { padding:14px 16px; max-height:35%; overflow:auto; flex:none }
+.activeTool h2 { margin:0; font:700 17px var(--pix); display:flex; justify-content:space-between; color:var(--green-text) }
+.activeTool small { color:var(--muted); font:600 12px var(--body) }
+.opts { margin-top:10px; overflow-wrap:anywhere }
+.opts .row { flex-wrap:nowrap; font-size:14px }
+.panels { margin:0 16px }
+.panels button { flex:auto; padding:10px 4px; font-size:12px; text-transform:none }
+.paging { display:flex; justify-content:space-between; align-items:center; margin:0 0 10px; font-size:13px; color:var(--muted) }
+.paging button { padding:6px 12px; font:700 17px var(--body) }
+#palette { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.pblock { height:76px; gap:4px; font-size:11px }
+.pblock span { white-space:normal; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; min-height:24px }
+.camera { position:absolute; top:10px; left:50%; transform:translateX(-50%); display:flex; gap:3px; white-space:nowrap }
+.camera button { font:600 13px var(--body); padding:5px 10px; text-transform:none; background:#171615dd; border-color:#4f4a48; box-shadow:none }
+.both .compass { left:12px; right:auto }
+.both #pane3d .tag { display:none }
+.both #tag2d { left:auto; right:12px }
+.tool { font-size:13px }
+.tool span.i { flex:none }
+.camera button:hover { background:#262423 }
+.canvases .toast { top:52px }
+.vbar { gap:9px }
+.layerctl input[type=range] { width:clamp(64px,8vw,150px) }
+.hotbar { max-width:96% }
+.slot { min-width:0 }
+.slot img { max-width:100%; object-fit:contain }
+@media (max-width:1150px) {
+  .app { grid-template-columns:88px minmax(0,1fr) var(--side) }
+  .tool { flex-direction:column; justify-content:center; min-height:51px; font-size:12px; gap:1px }
+  .tool kbd { position:absolute; top:3px; right:3px; font-size:9px }
+  .saved { display:none }
+  .canvases.both .tag, #tag2d { display:none }
+}
+@media (max-width:900px) {
+  .brand { font-size:0; gap:0 }
+  .topnav > div { gap:5px }
+  .navtabs a { padding:0 6px; font-size:12px }
+  .projname input { width:130px }
+  .compass,.pane .tag { display:none }
+  .canvases.both { grid-template-columns:1fr; grid-template-rows:1fr 1fr }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important } }
+</style>
+</head>
+<body>
+<nav class="topnav"><div>
+  <a class="brand" href="/"><span class="logo" id="logo" aria-hidden="true"></span>Block Builder</a>
+  <div class="navtabs"><a href="/">Build from a file</a><a href="/editor" aria-current="page">Editor</a></div>
+  <div class="projname"><span class="saved" id="savedNote"></span><input type="text" id="projName" value="My build" aria-label="Build name" maxlength="60"></div>
+</div></nav>
+
+<div class="app">
+  <div class="tools" role="toolbar" aria-label="Tools" aria-orientation="vertical" id="tools"></div>
+
+  <div class="view">
+    <div class="vbar">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="layer" aria-pressed="false">Layer</button>
+        <button type="button" data-view="both" aria-pressed="false">Both</button>
+      </div>
+      <div class="layerctl">
+        <span class="lbl" id="layerLbl">Layer</span>
+        <button type="button" id="layerDown" title="One layer down  [" aria-label="One layer down">&minus;</button>
+        <input type="range" id="layerRange" min="-16" max="64" value="0" aria-labelledby="layerLbl">
+        <button type="button" id="layerUp" title="One layer up  ]" aria-label="One layer up">+</button>
+        <input type="number" id="layerNum" value="0" aria-labelledby="layerLbl">
+      </div>
+      <label class="chk" title="Show only this layer and below (H)"><input type="checkbox" id="hideAbove">Hide above</label>
+      <div class="right">
+        <button type="button" class="iconbtn" id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M5 3h2v2h5v1h1v1h1v5h-1v1h-2v-1h1V8h-1V7H7v2H5V8H4V7H3V6h1V5h1z"/></svg></button>
+        <button type="button" class="iconbtn" id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M11 3H9v2H4v1H3v1H2v5h1v1h2v-1H4V8h1V7h4v2h2V8h1V7h1V6h-1V5h-1z"/></svg></button>
+        <button type="button" class="iconbtn" id="focusBtn" aria-label="Show the whole build" title="Show the whole build (F)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3zM6 6h4v4H6z"/></svg></button>
+        <button type="button" class="iconbtn" id="keysBtn" aria-label="Keys and mouse" title="Keys and mouse (?)"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M5 2h6v1h1v4h-1v1h-2v2H7V7h1V6h2V4H6v2H4V3h1zM7 12h2v2H7z"/></svg></button>
+      </div>
+    </div>
+    <div class="canvases" id="canvases">
+      <div class="pane" id="pane3d">
+        <canvas id="gl" tabindex="0" aria-label="3D view of the build"></canvas>
+        <span class="tag">3D</span>
+        <div class="compass" id="compass" aria-hidden="true"><i class="n">N</i><i>E</i><i>S</i><i>W</i></div>
+      </div>
+      <div class="pane hidden" id="pane2d">
+        <canvas id="grid2d" tabindex="0" aria-label="Top view of one layer"></canvas>
+        <span class="tag" id="tag2d">Layer 0 · north is up</span>
+      </div>
+      <div class="empty" id="empty"><div><b>Start building</b><span>Right-drag to navigate · Space + drag to pan · Wheel to zoom</span></div></div>
+      <div class="hud" id="hud"></div>
+      <div class="camera">
+        <button id="resetCam" title="Reset camera angle and fit build">Reset view</button>
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+      <div class="toast hidden" id="toast" role="status"></div>
+      <div class="hotbar" id="hotbar" role="toolbar" aria-label="Hotbar"></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <section class="activeTool" aria-labelledby="h-tool">
+      <h2 id="h-tool"><span id="toolName">Place</span><small id="toolKey"></small></h2>
+      <p class="hint" id="help"></p>
+      <div id="toolOpts" class="opts"></div>
+    </section>
+    <div class="seg panels" aria-label="Editor panels" role="group">
+      <button data-panel="blocks" aria-pressed="true">Blocks</button>
+      <button data-panel="sel" aria-pressed="false">Selection</button>
+      <button data-panel="proj" aria-pressed="false">Project</button>
+    </div>
+    <div class="sidescroll">
+      <section class="sect" aria-labelledby="h-blocks">
+        <h2 id="h-blocks">Blocks<small>Java 26.4</small></h2>
+        <input type="text" class="search" id="blockSearch" placeholder="Search blocks by name or ID   /" aria-label="Find a block" autocomplete="off">
+        <div class="paging"><button class="flat" id="prevPage" aria-label="Previous blocks">‹</button><span id="results"></span><button class="flat" id="nextPage" aria-label="Next blocks">›</button></div>
+        <div class="palette" id="palette"></div>
+        <div id="extraWrap" class="hidden"><div class="subh">In this build</div><div class="palette" id="extraPalette"></div></div>
+        <p class="hint">Or type any Minecraft block id: <input type="text" id="customId" placeholder="e.g. mossy_cobblestone" style="width:100%;height:32px;margin-top:6px;background:var(--page);border:2px solid var(--field-line);color:#fff;padding:0 8px;font:400 13px var(--body)" autocomplete="off" aria-label="Custom block id"></p>
+      </section>
+
+      <section class="sect" aria-labelledby="h-sel">
+        <h2 id="h-sel">Selection<small id="selSize">none</small></h2>
+        <div class="xyz">
+          <span></span><span class="h">X</span><span class="h">Y</span><span class="h">Z</span>
+          <b>1</b><input type="number" id="s1x" aria-label="Corner 1 X"><input type="number" id="s1y" aria-label="Corner 1 Y"><input type="number" id="s1z" aria-label="Corner 1 Z">
+          <b>2</b><input type="number" id="s2x" aria-label="Corner 2 X"><input type="number" id="s2y" aria-label="Corner 2 Y"><input type="number" id="s2z" aria-label="Corner 2 Z">
+        </div>
+        <div class="btns">
+          <button type="button" class="flat" id="selAll" title="Select the whole build (Ctrl+A)">All</button>
+          <button type="button" class="flat" id="selGrowUp" title="Make the selection one block taller">Taller</button>
+          <button type="button" class="flat" id="selNone" title="Clear the selection (Esc)">None</button>
+        </div>
+        <div class="subh">Change the blocks</div>
+        <div class="btns">
+          <button type="button" id="opFill" title="Fill with the block in your hand (like //set)">Fill</button>
+          <button type="button" id="opClear" title="Remove everything inside (Delete)">Clear</button>
+          <button type="button" id="opWalls" title="Four walls, no floor or roof (like //walls)">Walls</button>
+          <button type="button" id="opOutline" title="Walls, floor and roof (like //faces)">Shell</button>
+          <button type="button" id="opHollow" title="Empty the inside of solid shapes (like //hollow)">Hollow</button>
+          <button type="button" id="opReplace" title="Swap one block for another (like //replace)">Replace</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span style="font-size:13px">Replace</span>
+          <select id="replaceFrom" aria-label="Block to replace" style="flex:1;min-width:0"></select>
+          <span style="font-size:13px">with the block in hand</span>
+        </div>
+        <div class="subh">Copy and paste</div>
+        <div class="btns">
+          <button type="button" id="opCopy" title="Ctrl+C">Copy</button>
+          <button type="button" id="opCut" title="Ctrl+X">Cut</button>
+          <button type="button" id="opPaste" title="Ctrl+V: pick where it goes">Paste</button>
+        </div>
+        <div class="subh">Turn and mirror</div>
+        <div class="btns">
+          <button type="button" class="flat" id="opTurn" title="Turn the selection a quarter turn clockwise">Turn ⟳</button>
+          <button type="button" class="flat" id="opFlipX" title="Mirror east-west">Mirror E-W</button>
+          <button type="button" class="flat" id="opFlipZ" title="Mirror north-south">Mirror N-S</button>
+        </div>
+        <div class="subh">Move and repeat</div>
+        <div class="movebox">
+          <div class="dpad" role="group" aria-label="Direction">
+            <button type="button" class="flat" data-dir="0,1,0" title="Up">Up</button>
+            <button type="button" class="flat" data-dir="0,0,-1" title="North">N</button>
+            <button type="button" class="flat" data-dir="0,-1,0" title="Down">Dn</button>
+            <button type="button" class="flat" data-dir="-1,0,0" title="West">W</button>
+            <button type="button" class="flat" data-dir="0,0,1" title="South">S</button>
+            <button type="button" class="flat" data-dir="1,0,0" title="East">E</button>
+          </div>
+          <div class="side2">
+            <label class="num"><input type="number" id="moveN" value="1" min="1" max="256">blocks / times</label>
+            <select id="moveWhat" aria-label="What the arrows do"><option value="move">Move the blocks</option><option value="stack">Repeat them (stack)</option><option value="shift">Move only the box</option></select>
+          </div>
+        </div>
+        <p class="hint" id="moveHint">Pick a direction to move the selected blocks.</p>
+      </section>
+
+      <section class="sect" aria-labelledby="h-proj">
+        <h2 id="h-proj">Save and share</h2>
+        <div class="btns">
+          <button type="button" class="flat" id="newBtn">New</button>
+          <button type="button" class="flat" id="openBtn" title="Open a .json build file or a schematic">Open</button>
+          <button type="button" class="flat" id="saveBtn" title="Save the project (a .json file you can open again)">Save</button>
+        </div>
+        <div class="btns two">
+          <button type="button" id="exportJson" title="Blueprint for the bots (src/cli.js)">Export .json</button>
+          <button type="button" id="exportSchem" title="Sponge schematic v2, for WorldEdit and Litematica">Export .schem</button>
+        </div>
+        <input type="file" id="openFile" class="sr" accept=".json,.schem,.litematic,.schematic" tabindex="-1">
+        <p class="hint">Your work is also kept in this browser, so it's still here next time.</p>
+      </section>
+      <section class="sect" aria-labelledby="h-info">
+        <h2 id="h-info">This build</h2>
+        <div class="stats">
+          <div class="stat"><b id="stBlocks">0</b><span>blocks</span></div>
+          <div class="stat"><b id="stSize">–</b><span>wide × tall × long</span></div>
+        </div>
+        <ul class="mats" id="mats"></ul>
+      </section>
+
+    </div>
+    <div class="buildbar">
+      <button type="button" class="go" id="buildNow">Build it now</button>
+      <p class="hint" id="buildHint">Send it straight to the bots.</p>
+    </div>
+  </aside>
+</div>
+
+<dialog id="buildDlg" aria-labelledby="buildTitle">
+  <form method="dialog" id="buildForm" novalidate>
+    <h3 id="buildTitle"><span class="ic" id="buildIc" aria-hidden="true"></span>Build it now</h3>
+    <div id="buildSetup">
+      <p class="lead" id="buildLead"></p>
+      <div class="modes" role="radiogroup" aria-label="How the bots build">
+        <label><input type="radio" name="bmode" value="command" checked><span class="ic" data-sprite="lever" aria-hidden="true"></span><span><b>Quick build</b><small>Uses commands, almost instant. The bot must be op.</small></span></label>
+        <label><input type="radio" name="bmode" value="place"><span class="ic" data-sprite="pickaxe" aria-hidden="true"></span><span><b>Block by block</b><small>Places every block by hand in creative mode.</small></span></label>
+        <label><input type="radio" name="bmode" value="survival"><span class="ic" data-sprite="chest" aria-hidden="true"></span><span><b>Survival</b><small>No cheats: takes the blocks from your chests.</small></span></label>
+      </div>
+      <div class="field">
+        <span id="whereLbl">Where its bottom north-west corner goes</span>
+        <div class="trio" role="group" aria-labelledby="whereLbl">
+          <label><span>X</span><input type="number" id="bx" placeholder="100"></label>
+          <label><span>Y</span><input type="number" id="by" placeholder="64"></label>
+          <label><span>Z</span><input type="number" id="bz" placeholder="200"></label>
+        </div>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="bPlayerChk">Build where a player stands instead</label>
+        <input type="text" id="bPlayer" class="hidden" placeholder="Player name" style="margin-top:8px;width:100%;height:40px;background:var(--page);border:2px solid var(--field-line);color:#fff;padding:0 10px;font:400 15px var(--body)" aria-label="Player name">
+      </div>
+      <div class="two">
+        <label class="field"><span>Server address</span><input type="text" id="bHost" placeholder="localhost" autocomplete="off"></label>
+        <label class="field"><span>Port</span><input type="number" id="bPort" placeholder="25565"></label>
+      </div>
+      <div class="two">
+        <label class="field"><span>Minecraft version</span><input type="text" id="bVersion" placeholder="detect automatically" autocomplete="off"></label>
+        <label class="field" id="bBotsRow"><span>Bots</span><input type="number" id="bBots" min="1" max="8" value="1"></label>
+      </div>
+      <div id="bSurv" class="hidden">
+        <label class="field"><span>Your Minecraft name (the owner)</span><input type="text" id="bOwner" placeholder="Steve" autocomplete="off"></label>
+        <label class="field"><span>Chest positions (X Y Z; leave empty for chests near the bot)</span><input type="text" id="bChests" placeholder="for example 100 64 200; 104 64 200" autocomplete="off"></label>
+        <div class="note" id="bMats"></div>
+      </div>
+      <p class="hint" id="bCfg"></p>
+      <div class="err" id="buildErr" role="alert"></div>
+    </div>
+    <div id="buildRun" class="hidden" aria-live="polite">
+      <div class="runstate" id="runState">Starting…</div>
+      <div class="xpbar indet" id="runBar"><div class="xpfill" id="runFill"></div></div>
+      <div class="runlog" id="runLog"></div>
+      <p class="hint">The build page shows every detail, bot by bot.</p>
+    </div>
+    <div class="acts">
+      <button type="button" class="flat" id="buildCancel">Close</button>
+      <button type="button" class="flat" id="buildOpenPage" title="Open it on the build page with all the settings">Open in build page</button>
+      <button type="button" class="danger hidden" id="buildStop">Stop</button>
+      <button type="submit" class="go" id="buildGo">Build it!</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="keysDlg" aria-labelledby="keysTitle">
+  <h3 id="keysTitle">Keys and mouse</h3>
+  <div class="keys">
+    <kbd>Left click</kbd><span>Use the tool (drag for lines, boxes, selections)</span>
+    <kbd>Right drag</kbd><span>Look around</span>
+    <kbd>Middle / Shift + right drag</kbd><span>Slide the view</span>
+    <kbd>Wheel · + / −</kbd><span>Zoom</span>
+    <kbd>Space + drag</kbd><span>Pan in either view</span>
+    <kbd>/</kbd><span>Search blocks</span>
+    <kbd>Right click · Alt + click</kbd><span>Pick the block you point at</span>
+    <kbd>1 – 9</kbd><span>Hotbar slot</span>
+    <kbd>B E I S G L X D O C V</kbd><span>Place, break, pick, select, fill area, line, box, circle, sphere, cylinder, paste</span>
+    <kbd>Shift (while dragging)</kbd><span>Go up and down instead of staying flat</span>
+    <kbd>[ ]</kbd><span>Layer down / up</span>
+    <kbd>H</kbd><span>Hide everything above the layer</span>
+    <kbd>Tab</kbd><span>Switch 3D / layer / both</span>
+    <kbd>Ctrl Z · Ctrl Y</kbd><span>Undo · redo</span>
+    <kbd>Ctrl C · X · V</kbd><span>Copy · cut · paste the selection</span>
+    <kbd>R · M</kbd><span>Turn · mirror what you're pasting</span>
+    <kbd>Delete</kbd><span>Clear the selection</span>
+    <kbd>Ctrl A · Esc</kbd><span>Select all · select nothing</span>
+    <kbd>Arrows</kbd><span>Move the view</span>
+    <kbd>F</kbd><span>Show the whole build</span>
+  </div>
+  <form method="dialog" class="acts"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <h3 id="confirmTitle">Start a new build?</h3>
+  <p class="lead" id="confirmText">The current build is cleared. Save it first if you want to keep it.</p>
+  <form method="dialog" class="acts"><button value="no" class="flat">Keep it</button><button value="ok" class="danger" id="confirmOk">Clear it</button></form>
+</dialog>
+
+<script src="/editor-core.js"></script>
+<script src="/catalog.js"></script>
+<script src="/blocks.js"></script>
+<script src="/editor.js"></script>
+</body>
+</html>

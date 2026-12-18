@@ -1,0 +1,1399 @@
+{
+ "name": "Medieval timber-frame house",
+ "blocks": [
+  {
+   "from": [
+    0,
+    0,
+    7
+   ],
+   "to": [
+    10,
+    0,
+    15
+   ],
+   "block": "cobblestone"
+  },
+  {
+   "from": [
+    1,
+    0,
+    8
+   ],
+   "to": [
+    9,
+    0,
+    14
+   ],
+   "block": "spruce_planks"
+  },
+  {
+   "from": [
+    4,
+    0,
+    9
+   ],
+   "to": [
+    6,
+    0,
+    9
+   ],
+   "block": "stripped_spruce_log[axis=x]"
+  },
+  {
+   "from": [
+    0,
+    1,
+    7
+   ],
+   "to": [
+    10,
+    4,
+    15
+   ],
+   "block": "white_concrete",
+   "hollow": true
+  },
+  {
+   "from": [
+    1,
+    1,
+    8
+   ],
+   "to": [
+    9,
+    4,
+    14
+   ],
+   "block": "air"
+  },
+  {
+   "from": [
+    0,
+    1,
+    7
+   ],
+   "to": [
+    10,
+    1,
+    15
+   ],
+   "block": "cobblestone",
+   "hollow": true
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 7,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 7,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 10,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 10,
+   "y": 1,
+   "z": 13,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 15,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 15,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 14,
+   "block": "mossy_cobblestone"
+  },
+  {
+   "from": [
+    0,
+    1,
+    7
+   ],
+   "to": [
+    0,
+    4,
+    7
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    0,
+    1,
+    15
+   ],
+   "to": [
+    0,
+    4,
+    15
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    10,
+    1,
+    7
+   ],
+   "to": [
+    10,
+    4,
+    7
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    10,
+    1,
+    15
+   ],
+   "to": [
+    10,
+    4,
+    15
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    4,
+    2,
+    7
+   ],
+   "to": [
+    4,
+    3,
+    7
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    6,
+    2,
+    7
+   ],
+   "to": [
+    6,
+    3,
+    7
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    5,
+    2,
+    15
+   ],
+   "to": [
+    5,
+    3,
+    15
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    0,
+    2,
+    11
+   ],
+   "to": [
+    0,
+    3,
+    11
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    10,
+    2,
+    15
+   ],
+   "to": [
+    10,
+    3,
+    15
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    0,
+    4,
+    7
+   ],
+   "to": [
+    10,
+    4,
+    7
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    0,
+    4,
+    15
+   ],
+   "to": [
+    10,
+    4,
+    15
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    0,
+    4,
+    8
+   ],
+   "to": [
+    0,
+    4,
+    14
+   ],
+   "block": "oak_log[axis=z]"
+  },
+  {
+   "from": [
+    10,
+    4,
+    8
+   ],
+   "to": [
+    10,
+    4,
+    14
+   ],
+   "block": "oak_log[axis=z]"
+  },
+  {
+   "from": [
+    2,
+    2,
+    7
+   ],
+   "to": [
+    2,
+    3,
+    7
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    8,
+    2,
+    7
+   ],
+   "to": [
+    8,
+    3,
+    7
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    2,
+    2,
+    15
+   ],
+   "to": [
+    2,
+    3,
+    15
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    8,
+    2,
+    15
+   ],
+   "to": [
+    8,
+    3,
+    15
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    0,
+    2,
+    9
+   ],
+   "to": [
+    0,
+    3,
+    9
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    0,
+    2,
+    13
+   ],
+   "to": [
+    0,
+    3,
+    13
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    10,
+    2,
+    8
+   ],
+   "to": [
+    10,
+    3,
+    8
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    10,
+    2,
+    14
+   ],
+   "to": [
+    10,
+    3,
+    14
+   ],
+   "block": "glass_pane"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 9,
+   "y": 2,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "x": 9,
+   "y": 3,
+   "z": 6,
+   "block": "spruce_trapdoor[facing=north,half=bottom,open=true]"
+  },
+  {
+   "from": [
+    1,
+    1,
+    6
+   ],
+   "to": [
+    3,
+    1,
+    6
+   ],
+   "block": "moss_block"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 6,
+   "block": "poppy"
+  },
+  {
+   "from": [
+    7,
+    1,
+    6
+   ],
+   "to": [
+    9,
+    1,
+    6
+   ],
+   "block": "moss_block"
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "z": 6,
+   "block": "cornflower"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 7,
+   "block": "dark_oak_door[facing=south,half=lower,hinge=left,open=false]"
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 7,
+   "block": "dark_oak_door[facing=south,half=upper,hinge=left,open=false]"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 7,
+   "block": "glass_pane"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "z": 6,
+   "block": "wall_torch[facing=north]"
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "z": 6,
+   "block": "wall_torch[facing=north]"
+  },
+  {
+   "from": [
+    0,
+    5,
+    7
+   ],
+   "to": [
+    10,
+    5,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    1,
+    6,
+    7
+   ],
+   "to": [
+    9,
+    6,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    2,
+    7,
+    7
+   ],
+   "to": [
+    8,
+    7,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    3,
+    8,
+    7
+   ],
+   "to": [
+    7,
+    8,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    4,
+    9,
+    7
+   ],
+   "to": [
+    6,
+    9,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    5,
+    10,
+    7
+   ],
+   "to": [
+    5,
+    10,
+    7
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    5,
+    5,
+    7
+   ],
+   "to": [
+    5,
+    10,
+    7
+   ],
+   "block": "oak_log"
+  },
+  {
+   "x": 4,
+   "y": 7,
+   "z": 7,
+   "block": "glass_pane"
+  },
+  {
+   "x": 6,
+   "y": 7,
+   "z": 7,
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    2,
+    5,
+    7
+   ],
+   "to": [
+    4,
+    5,
+    7
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    6,
+    5,
+    7
+   ],
+   "to": [
+    8,
+    5,
+    7
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    0,
+    5,
+    15
+   ],
+   "to": [
+    10,
+    5,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    1,
+    6,
+    15
+   ],
+   "to": [
+    9,
+    6,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    2,
+    7,
+    15
+   ],
+   "to": [
+    8,
+    7,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    3,
+    8,
+    15
+   ],
+   "to": [
+    7,
+    8,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    4,
+    9,
+    15
+   ],
+   "to": [
+    6,
+    9,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    5,
+    10,
+    15
+   ],
+   "to": [
+    5,
+    10,
+    15
+   ],
+   "block": "white_concrete"
+  },
+  {
+   "from": [
+    5,
+    5,
+    15
+   ],
+   "to": [
+    5,
+    10,
+    15
+   ],
+   "block": "oak_log"
+  },
+  {
+   "x": 4,
+   "y": 7,
+   "z": 15,
+   "block": "glass_pane"
+  },
+  {
+   "x": 6,
+   "y": 7,
+   "z": 15,
+   "block": "glass_pane"
+  },
+  {
+   "from": [
+    2,
+    5,
+    15
+   ],
+   "to": [
+    4,
+    5,
+    15
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    6,
+    5,
+    15
+   ],
+   "to": [
+    8,
+    5,
+    15
+   ],
+   "block": "oak_log[axis=x]"
+  },
+  {
+   "from": [
+    -1,
+    5,
+    6
+   ],
+   "to": [
+    -1,
+    5,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    11,
+    5,
+    6
+   ],
+   "to": [
+    11,
+    5,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    0,
+    6,
+    6
+   ],
+   "to": [
+    0,
+    6,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    10,
+    6,
+    6
+   ],
+   "to": [
+    10,
+    6,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    1,
+    7,
+    6
+   ],
+   "to": [
+    1,
+    7,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    9,
+    7,
+    6
+   ],
+   "to": [
+    9,
+    7,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    2,
+    8,
+    6
+   ],
+   "to": [
+    2,
+    8,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    8,
+    8,
+    6
+   ],
+   "to": [
+    8,
+    8,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    3,
+    9,
+    6
+   ],
+   "to": [
+    3,
+    9,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    7,
+    9,
+    6
+   ],
+   "to": [
+    7,
+    9,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    4,
+    10,
+    6
+   ],
+   "to": [
+    4,
+    10,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=east,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    6,
+    10,
+    6
+   ],
+   "to": [
+    6,
+    10,
+    16
+   ],
+   "block": "dark_oak_stairs[facing=west,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    5,
+    10,
+    8
+   ],
+   "to": [
+    5,
+    10,
+    14
+   ],
+   "block": "spruce_log[axis=z]"
+  },
+  {
+   "from": [
+    5,
+    11,
+    6
+   ],
+   "to": [
+    5,
+    11,
+    16
+   ],
+   "block": "dark_oak_slab[type=bottom]"
+  },
+  {
+   "from": [
+    11,
+    0,
+    10
+   ],
+   "to": [
+    12,
+    3,
+    12
+   ],
+   "block": "cobblestone"
+  },
+  {
+   "from": [
+    11,
+    4,
+    10
+   ],
+   "to": [
+    12,
+    10,
+    12
+   ],
+   "block": "stone_bricks"
+  },
+  {
+   "from": [
+    11,
+    11,
+    10
+   ],
+   "to": [
+    12,
+    11,
+    12
+   ],
+   "block": "stone_brick_slab[type=bottom]"
+  },
+  {
+   "from": [
+    9,
+    1,
+    10
+   ],
+   "to": [
+    9,
+    4,
+    10
+   ],
+   "block": "stone_bricks"
+  },
+  {
+   "from": [
+    9,
+    1,
+    12
+   ],
+   "to": [
+    9,
+    4,
+    12
+   ],
+   "block": "stone_bricks"
+  },
+  {
+   "from": [
+    9,
+    3,
+    11
+   ],
+   "to": [
+    9,
+    4,
+    11
+   ],
+   "block": "stone_bricks"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 11,
+   "block": "campfire[facing=west,lit=true]"
+  },
+  {
+   "from": [
+    1,
+    4,
+    9
+   ],
+   "to": [
+    8,
+    4,
+    9
+   ],
+   "block": "spruce_log[axis=x]"
+  },
+  {
+   "from": [
+    1,
+    4,
+    11
+   ],
+   "to": [
+    8,
+    4,
+    11
+   ],
+   "block": "spruce_log[axis=x]"
+  },
+  {
+   "from": [
+    1,
+    4,
+    13
+   ],
+   "to": [
+    8,
+    4,
+    13
+   ],
+   "block": "spruce_log[axis=x]"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "z": 8,
+   "block": "wall_torch[facing=south]"
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "z": 8,
+   "block": "wall_torch[facing=south]"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "z": 14,
+   "block": "lantern[hanging=false]"
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "z": 14,
+   "block": "lantern[hanging=false]"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "z": 10,
+   "block": "lantern[hanging=false]"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 13,
+   "block": "red_bed[facing=south,part=foot]"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 14,
+   "block": "red_bed[facing=south,part=head]"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 14,
+   "block": "chest[facing=north,type=single]"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 11,
+   "block": "spruce_fence"
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 11,
+   "block": "spruce_pressure_plate"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 11,
+   "block": "spruce_stairs[facing=west,half=bottom]"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 11,
+   "block": "spruce_stairs[facing=east,half=bottom]"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 10,
+   "block": "spruce_stairs[facing=north,half=bottom]"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 12,
+   "block": "spruce_stairs[facing=south,half=bottom]"
+  },
+  {
+   "from": [
+    3,
+    1,
+    14
+   ],
+   "to": [
+    7,
+    2,
+    14
+   ],
+   "block": "bookshelf"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 14,
+   "block": "lectern[facing=north]"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 8,
+   "block": "crafting_table"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 8,
+   "block": "furnace[facing=south,lit=false]"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 8,
+   "block": "barrel[facing=up]"
+  },
+  {
+   "from": [
+    5,
+    1,
+    8
+   ],
+   "to": [
+    5,
+    1,
+    9
+   ],
+   "block": "red_carpet"
+  },
+  {
+   "from": [
+    3,
+    0,
+    4
+   ],
+   "to": [
+    7,
+    0,
+    6
+   ],
+   "block": "stone_bricks"
+  },
+  {
+   "from": [
+    4,
+    0,
+    4
+   ],
+   "to": [
+    6,
+    0,
+    4
+   ],
+   "block": "stone_brick_stairs[facing=south,half=bottom,shape=straight]"
+  },
+  {
+   "from": [
+    3,
+    1,
+    4
+   ],
+   "to": [
+    3,
+    3,
+    4
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    7,
+    1,
+    4
+   ],
+   "to": [
+    7,
+    3,
+    4
+   ],
+   "block": "oak_log"
+  },
+  {
+   "from": [
+    3,
+    4,
+    5
+   ],
+   "to": [
+    7,
+    4,
+    6
+   ],
+   "block": "dark_oak_slab[type=bottom]"
+  },
+  {
+   "from": [
+    3,
+    4,
+    4
+   ],
+   "to": [
+    7,
+    4,
+    4
+   ],
+   "block": "dark_oak_stairs[facing=south,half=bottom,shape=straight]"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 5,
+   "block": "lantern[hanging=true]"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 6,
+   "block": "barrel[facing=up]"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 6,
+   "block": "barrel[facing=up]"
+  },
+  {
+   "from": [
+    4,
+    0,
+    0
+   ],
+   "to": [
+    6,
+    0,
+    0
+   ],
+   "block": "cobblestone_slab[type=bottom]"
+  },
+  {
+   "from": [
+    4,
+    0,
+    1
+   ],
+   "to": [
+    6,
+    0,
+    1
+   ],
+   "block": "stone_brick_slab[type=bottom]"
+  },
+  {
+   "from": [
+    4,
+    0,
+    2
+   ],
+   "to": [
+    6,
+    0,
+    2
+   ],
+   "block": "cobblestone_slab[type=bottom]"
+  },
+  {
+   "from": [
+    4,
+    0,
+    3
+   ],
+   "to": [
+    6,
+    0,
+    3
+   ],
+   "block": "stone_brick_slab[type=bottom]"
+  },
+  {
+   "from": [
+    3,
+    0,
+    1
+   ],
+   "to": [
+    3,
+    1,
+    1
+   ],
+   "block": "spruce_fence"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "z": 1,
+   "block": "lantern[hanging=false]"
+  },
+  {
+   "from": [
+    7,
+    0,
+    1
+   ],
+   "to": [
+    7,
+    1,
+    1
+   ],
+   "block": "spruce_fence"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "z": 1,
+   "block": "lantern[hanging=false]"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+# Items for examples/medieval-house.json (survival build). Paste one line at a time in Minecraft chat (cheats on).
+# Amounts = what the bot needs + a little spare. Chest 1 = batch A, Chest 2 = batch B. Each batch fits in your inventory.
+
+# ---- Batch A: bulk blocks (18 stacks) ----
+/give @s minecraft:chest 2
+/give @s minecraft:cobblestone 128
+/give @s minecraft:spruce_planks 64
+/give @s minecraft:oak_log 128
+/give @s minecraft:spruce_log 32
+/give @s minecraft:white_concrete 96
+/give @s minecraft:stone_bricks 72
+/give @s minecraft:dark_oak_stairs 144
+/give @s minecraft:dark_oak_slab 24
+/give @s minecraft:stone_brick_slab 14
+/give @s minecraft:stone_brick_stairs 4
+/give @s minecraft:cobblestone_slab 8
+/give @s minecraft:dirt 128
+
+# ---- Batch B: details (22 stacks) ----
+/give @s minecraft:stripped_spruce_log 4
+/give @s minecraft:mossy_cobblestone 8
+/give @s minecraft:glass_pane 24
+/give @s minecraft:bookshelf 10
+/give @s minecraft:spruce_stairs 6
+/give @s minecraft:spruce_trapdoor 10
+/give @s minecraft:spruce_fence 8
+/give @s minecraft:spruce_pressure_plate 2
+/give @s minecraft:dark_oak_door 2
+/give @s minecraft:red_carpet 4
+/give @s minecraft:red_bed 1
+/give @s minecraft:crafting_table 1
+/give @s minecraft:furnace 1
+/give @s minecraft:chest 1
+/give @s minecraft:barrel 3
+/give @s minecraft:lectern 1
+/give @s minecraft:campfire 1
+/give @s minecraft:lantern 8
+/give @s minecraft:torch 8
+/give @s minecraft:moss_block 8
+/give @s minecraft:poppy 2
+/give @s minecraft:cornflower 2

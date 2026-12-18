@@ -1,0 +1,19 @@
+{
+  "name": "Tiny house",
+  "blocks": [
+    { "from": [0, 0, 0], "to": [6, 0, 6], "block": "cobblestone" },
+    { "from": [0, 1, 0], "to": [6, 4, 6], "block": "oak_planks", "hollow": true },
+    { "from": [1, 1, 1], "to": [5, 4, 5], "block": "air" },
+    { "from": [0, 4, 0], "to": [6, 4, 6], "block": "oak_planks" },
+    { "from": [0, 1, 0], "to": [0, 3, 0], "block": "oak_log" },
+    { "from": [6, 1, 0], "to": [6, 3, 0], "block": "oak_log" },
+    { "from": [0, 1, 6], "to": [0, 3, 6], "block": "oak_log" },
+    { "from": [6, 1, 6], "to": [6, 3, 6], "block": "oak_log" },
+    { "from": [3, 1, 0], "to": [3, 2, 0], "block": "air" },
+    { "x": 1, "y": 2, "z": 0, "block": "glass_pane" },
+    { "x": 5, "y": 2, "z": 0, "block": "glass_pane" },
+    { "x": 0, "y": 2, "z": 3, "block": "glass" },
+    { "x": 6, "y": 2, "z": 3, "block": "glass" },
+    { "x": 3, "y": 3, "z": 5, "block": "minecraft:wall_torch[facing=north]" }
+  ]
+}

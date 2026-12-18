@@ -1,0 +1,9 @@
+{
+  "host": "localhost",
+  "port": 25565,
+  "botName": "Builder",
+  "auth": "offline",
+  "version": "",
+  "mode": "command",
+  "delay": 50
+}

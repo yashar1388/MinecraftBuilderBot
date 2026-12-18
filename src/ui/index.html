@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Builder</title>
+<style>
+@font-face { font-family:'Monocraft'; font-weight:400; src:url(/fonts/monocraft.ttf) format('truetype'); font-display:swap }
+@font-face { font-family:'Monocraft'; font-weight:700; src:url(/fonts/monocraft-bold.ttf) format('truetype'); font-display:swap }
+@font-face { font-family:'Noto Sans'; font-weight:400 800; src:url(/fonts/notosans.woff2) format('woff2'); font-display:swap }
+:root {
+  --page:#171615; --nav:#262423; --card:#262423; --raised:#3d3938; --line:#4f4a48; --field-line:#8a8481;
+  --text:#ffffff; --muted:#c3bdba; --faint:#a39d9a;
+  --green:#3c8527; --green-hi:#52a535; --green-lo:#2a641c; --green-text:#6cc349;
+  --red:#b3261e; --red-hi:#d9473e; --red-lo:#801a14; --red-text:#ff9a90;
+  --gold:#ffc42b; --blue:#339cd7;
+  --pix:'Monocraft','Courier New',monospace; --body:'Noto Sans','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --dirt:none; --grasstile:none; --c:28px;
+}
+* { box-sizing:border-box }
+html { background:var(--page) }
+body { margin:0; font:400 16px/1.5 var(--body); color:var(--text); background:var(--page); min-height:100vh }
+h1,h2,h3,button,.brand,.tabs label,.stat b,.xplevel,.drop b,details.adv summary,.zzz { -webkit-font-smoothing:none; font-smooth:never; text-rendering:optimizeSpeed; font-kerning:none }
+.topnav { background:var(--nav); box-shadow:0 4px 0 rgba(0,0,0,.25); position:relative; z-index:2 }
+.topnav > div { max-width:1120px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:12px }
+.brand { display:flex; align-items:center; gap:12px; font:700 24px/1 var(--pix) } .brand .logo { width:34px; height:38px }
+.topnav small { margin-left:auto; color:var(--muted); font-size:14px }
+.navtabs { display:flex; gap:4px; align-self:stretch; margin:-12px 0 -12px 10px }
+.navtabs a { display:flex; align-items:center; padding:0 14px; font:700 14px var(--pix); color:var(--muted); text-decoration:none; border-bottom:4px solid transparent; text-transform:uppercase; -webkit-font-smoothing:none }
+.navtabs a:hover { color:#fff } .navtabs a[aria-current] { color:#fff; border-bottom-color:var(--green-text) }
+.tip a { color:#fff; font-weight:700 }
+.hero { max-width:1120px; margin:0 auto; padding:44px 20px 6px }
+.hero h1 { font:700 32px/1.25 var(--pix); margin:0; max-width:22ch } @media (min-width:760px) { .hero h1 { font-size:40px } }
+.hero p { margin:14px 0 0; color:var(--muted); font-size:18px; max-width:52ch }
+main { max-width:1120px; margin:0 auto; padding:26px 20px 56px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:24px; align-items:start }
+.col { display:grid; gap:24px } .side { position:sticky; top:16px; display:grid; gap:24px }
+@media (max-width:860px) { main { grid-template-columns:1fr } .side { position:static } .topnav small { display:none } }
+@media (max-width:520px) { .tabs { grid-template-columns:1fr } .panel h2, .msg h3, .drop b { font-size:16px } :root { --c:clamp(16px,5.6vw,28px) } .panel { padding:18px 16px 20px } .drop { flex-direction:column; text-align:center } .hero { padding-top:30px } }
+
+.panel { background:var(--card); border:2px solid var(--raised); padding:22px 22px 24px; min-width:0 }
+.panel h2 { font:700 24px/1.25 var(--pix); margin:0 0 18px; display:flex; align-items:center; gap:12px }
+.panel h2 svg { width:100%; height:100% }
+.hint { color:var(--muted); font-size:14px; line-height:1.45; margin-top:4px }
+.slot { background:var(--page); border:2px solid var(--raised) }
+
+/* drop zone */
+.drop { display:flex; align-items:center; gap:22px; padding:22px; cursor:pointer; border:2px dashed var(--field-line); background:var(--page); transition:border-color .12s, background .12s }
+.drop .chest { width:76px; height:84px; flex:none; transition:transform .15s }
+.drop.over, .drop:hover { border-color:var(--green-text); background:#1b2418 } .drop.over .chest { transform:translateY(-8px) }
+.drop b { font:700 24px/1.25 var(--pix); display:block; color:var(--text) }
+.drop span { font-size:15px; color:var(--muted); display:block; margin-top:4px }
+.drop.loaded { border-style:solid; border-color:var(--green); } .drop.loaded b { color:var(--green-text) }
+
+.field { display:block; margin-top:18px } .field > span:first-child, .lbl { font:700 14px/1.3 var(--body); letter-spacing:.2px; display:block; margin-bottom:6px; color:var(--text) }
+input[type=text], input[type=number], select { width:100%; font:400 16px var(--body); color:var(--text); background:var(--page); border:2px solid var(--field-line); padding:0 12px; border-radius:0; min-width:0; height:44px }
+select { appearance:none; background:var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h14v2h-2v2h-2v2H8v2H6V6H4V4H2V2H0z' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right:40px }
+input::placeholder { color:#8f8986 } option { background:#262423; color:#fff }
+input:hover, select:hover { border-color:#b3adaa }
+input.bad { border-color:var(--red-hi) }
+.err { color:var(--red-text); font-size:14px; display:block; margin-top:5px; font-weight:600 } .err:empty { display:none }
+:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+.coords { display:grid; grid-template-columns:repeat(3,1fr); gap:10px } .coords label span { font:600 13px var(--body); color:var(--muted); display:block; margin-bottom:5px }
+.coords.off { opacity:.4; pointer-events:none }
+
+.tabs { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.tabs label { cursor:pointer; padding:14px 12px; font:700 16px/1.3 var(--pix); display:flex; align-items:center; gap:12px; background:var(--page); border:2px solid var(--line); color:var(--text); min-width:0}
+.tabs label svg { width:100%; height:100% } .tabs label > span:first-of-type { width:34px; height:34px; flex:none; display:block }
+.tabs label small { -webkit-font-smoothing:antialiased; text-rendering:auto; display:block; font:400 13px/1.3 var(--body); color:var(--muted); margin-top:4px }
+.tabs label:hover { border-color:#b3adaa }
+.tabs input { position:absolute; opacity:0; pointer-events:none }
+.tabs label:has(input:checked) { border-color:var(--green-text); background:#1d2a19; box-shadow:inset 0 -4px 0 var(--green) }
+.tabs label.remove:has(input:checked) { border-color:var(--red-hi); background:#2c1815; box-shadow:inset 0 -4px 0 var(--red) }
+.tabs label:has(input:focus-visible) { outline:3px solid var(--gold); outline-offset:3px }
+
+.check { display:flex; gap:12px; align-items:flex-start; margin-top:18px; cursor:pointer }
+.check input { appearance:none; flex:none; width:24px; height:24px; margin:1px 0 0; background:var(--page); border:2px solid var(--field-line); cursor:pointer; display:grid; place-items:center; border-radius:0 }
+.check input:checked { background:var(--green); border-color:var(--green-text) }
+.check input:checked::after { content:''; width:12px; height:12px; background:#fff; clip-path:polygon(0 55%,18% 40%,38% 62%,82% 12%,100% 28%,38% 100%) }
+.check b { font:700 15px/1.35 var(--body); display:block } .check.danger b { color:var(--red-text) }
+.check input:disabled { opacity:.4 } .check:has(input:disabled) { opacity:.6; cursor:not-allowed }
+
+.warn { margin-top:18px; padding:14px 16px 14px 64px; position:relative; background:#2e1815; border:2px solid var(--red-hi); font-size:15px; color:#ffe1dd }
+.warn svg { position:absolute; left:14px; top:14px; width:36px; height:36px } .warn + .warn { margin-top:10px } .warn b { color:#fff }
+.tip { margin-top:14px; padding:12px 14px; background:#2f2814; border:2px solid var(--gold); font-size:15px; color:#fff1c4; display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.tip button { margin-left:auto }
+
+details.adv { margin-top:24px; border-top:2px solid var(--raised); padding-top:18px } details.adv summary { cursor:pointer; list-style:none; font:700 16px var(--pix); display:flex; align-items:center; gap:10px; padding:4px 0 }
+details.adv summary::-webkit-details-marker { display:none } details.adv summary::after { content:''; margin-left:auto; width:12px; height:12px; border-right:3px solid #fff; border-bottom:3px solid #fff; transform:rotate(45deg); transition:transform .15s; margin-top:-4px } details.adv[open] summary::after { transform:rotate(-135deg); margin-top:4px }
+details.adv summary .ic { width:28px; height:28px; display:inline-block; flex:none }
+.advbody h3 { font:700 16px var(--pix); margin:28px 0 0; padding-bottom:8px; border-bottom:2px solid var(--raised); color:var(--green-text) }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:0 14px } @media (max-width:520px) { .two { grid-template-columns:1fr } }
+
+button { font:700 16px/1 var(--pix); text-transform:uppercase; color:#fff; padding:16px 22px; border:2px solid var(--page); cursor:pointer; background:var(--raised); border-radius:0; box-shadow:inset 0 -4px 0 #292524, inset 0 4px 0 #544e4c }
+button:hover:not(:disabled) { background:#4a4543 }
+button:active:not(:disabled) { transform:translateY(2px) }
+button.go { background:var(--green); box-shadow:inset 0 -6px 0 var(--green-lo), inset 0 6px 0 var(--green-hi) }
+button.go:hover:not(:disabled) { background:#459a2e }
+button.danger { background:var(--red); box-shadow:inset 0 -6px 0 var(--red-lo), inset 0 6px 0 var(--red-hi) }
+button.danger:hover:not(:disabled) { background:#c42d24 }
+button:disabled { background:#34302f; color:#9b9592; box-shadow:inset 0 -6px 0 #2a2625, inset 0 6px 0 #403b3a; cursor:not-allowed }
+button.small { padding:11px 14px; font-size:16px; box-shadow:inset 0 -3px 0 #292524, inset 0 3px 0 #544e4c }
+.runrow { display:flex; gap:12px; margin-top:20px } .runrow .go, .runrow .danger { flex:1; padding:20px 16px; font-size:16px }
+
+/* stat cards */
+.stats { display:grid; grid-template-columns:1fr; gap:10px }
+.stat { display:flex; gap:12px; align-items:center; padding:12px 14px; min-height:68px }
+.stat > span:first-child { width:38px; height:38px; flex:none; display:block } .stat svg { width:100%; height:100% }
+.stat b { font:700 16px/1.3 var(--pix); display:block }
+.stat span.l { font-size:14px; color:var(--muted); line-height:1.25; display:block; margin-top:2px }
+.stats.busy { opacity:.55 } .statempty { font-size:15px; color:var(--muted); padding:4px 2px }
+.mats { margin-top:14px } .mats h3 { font:700 15px var(--pix); margin:0 0 8px; color:var(--green-text) }
+.mats ul { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr; gap:4px; font-size:14px } .mats li b { font-weight:700 } .mats li.scaf { color:#fff1c4 }
+.mats p { font-size:13px; color:var(--muted); margin:8px 0 0 }
+.mats .msum { font-size:14px; color:var(--text); margin:0 0 10px }
+.mats .tbl { max-height:440px; overflow:auto; border:2px solid var(--line); background:#171f14 }
+.mats table { width:100%; border-collapse:collapse; font-size:14px }
+.mats th { position:sticky; top:0; background:#243a1d; text-align:left; font:700 13px var(--body); padding:7px 10px; color:#fff; z-index:1 }
+.mats td { padding:6px 10px; border-top:1px solid #2c3a27; vertical-align:middle }
+.mats td.n, .mats th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+.mats td.n b { font-weight:700 } .mats td.st { color:var(--muted); white-space:nowrap }
+.mats .sw { display:inline-block; width:14px; height:14px; margin-right:8px; vertical-align:-2px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.18) }
+.mats tr.scaf td { color:#fff1c4 } .mats tr.scaf td.st { color:#e8d9a4 }
+.mats .bar { height:14px; background:var(--page); border:2px solid var(--line); margin:10px 0 4px; position:relative; overflow:hidden }
+.mats .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--green-hi); transition:width .4s linear }
+.mats .skip { margin-top:12px } .mats .skip h4 { font:700 14px var(--body); margin:0 0 6px; color:var(--gold) }
+.mats .skip ul li { color:var(--muted) } .mats .skip ul li b { color:#fff }
+.mats .btns { display:flex; gap:10px; flex-wrap:wrap }
+
+
+/* settings groups */
+.group { margin-top:30px; padding-top:24px; border-top:2px solid var(--raised) }
+.gh { display:flex; gap:14px; align-items:flex-start }
+.gh .num { flex:none; width:34px; height:34px; display:grid; place-items:center; font:700 16px/1 var(--pix); background:var(--green); box-shadow:inset 0 -4px 0 var(--green-lo), inset 0 4px 0 var(--green-hi); -webkit-font-smoothing:none }
+.gh h3 { font:700 20px/1.3 var(--pix); margin:0; -webkit-font-smoothing:none; text-rendering:optimizeSpeed; font-kerning:none }
+.gh p { margin:2px 0 0; font-size:15px; color:var(--muted) }
+.group > .field:first-of-type, .group > .two:first-of-type { margin-top:6px }
+.group.survival { padding:24px 18px 20px; margin-left:-18px; margin-right:-18px; background:#1d2a19; border:2px solid var(--green); border-top-width:2px; margin-top:30px }
+@media (max-width:520px) { .group.survival { margin-left:-8px; margin-right:-8px; padding-left:12px; padding-right:12px } }
+.group.survival .gh .num { background:var(--green-lo); box-shadow:inset 0 -4px 0 #1b4313, inset 0 4px 0 var(--green) }
+.group.survival input[type=text], .group.survival input[type=number] { background:#171f14 }
+code { font:700 13px var(--pix); color:#fff; background:var(--page); padding:2px 6px; white-space:nowrap }
+.hint b { color:#fff; font-weight:600 }
+
+.stepper { display:flex; gap:0; width:max-content; max-width:100% } .stepper input { width:76px; text-align:center; font-weight:700; font-size:18px; border-left:0; border-right:0 }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { appearance:none; margin:0 } .stepper input { appearance:textfield; -moz-appearance:textfield }
+.stepper button { width:48px; height:44px; padding:0; font-size:22px; line-height:1 }
+.botnames { display:grid; gap:10px; margin-top:16px } .botnames.multi { grid-template-columns:1fr 1fr } @media (max-width:520px) { .botnames.multi { grid-template-columns:1fr } }
+.botnames label span { font:700 14px/1.3 var(--body); display:block; margin-bottom:6px }
+.remind { margin-top:18px; padding:14px 16px 16px; background:#2f2814; border:2px solid var(--gold); color:#fff1c4; font-size:15px }
+.remind b { color:#fff; font:700 16px var(--pix); display:block; -webkit-font-smoothing:none }
+.remind p { margin:6px 0 0 } .remind pre { margin:12px 0 0; padding:10px 12px; background:var(--page); color:#fff; font:600 14px/1.55 'Courier New',monospace; overflow-x:auto; border:2px solid var(--line); user-select:all }
+.remind .hint { color:#e8d9a4 } .remindrow { display:flex; align-items:center; gap:14px; margin-top:12px; flex-wrap:wrap }
+.modes { display:grid; gap:10px; margin-top:16px }
+.modes label { display:flex; gap:14px; align-items:flex-start; cursor:pointer; padding:14px; background:var(--page); border:2px solid var(--line); min-width:0 }
+.modes label:hover { border-color:#b3adaa } .modes input { position:absolute; opacity:0; pointer-events:none }
+.modes label > span:first-of-type { width:34px; height:34px; flex:none; display:block } .modes svg { width:100%; height:100% }
+.modes .mt { display:block; min-width:0 } .modes b { font:700 16px/1.3 var(--pix); display:block; -webkit-font-smoothing:none }
+.modes small { display:block; font:400 14px/1.45 var(--body); color:var(--muted); margin-top:4px }
+.modes i { display:block; font:600 13px/1.4 var(--body); font-style:normal; color:var(--gold); margin-top:6px }
+.modes label:has(input:checked) { border-color:var(--green-text); background:#1d2a19; box-shadow:inset 0 -4px 0 var(--green) }
+.modes label:has(input:focus-visible), .seg label:has(input:focus-visible) { outline:3px solid var(--gold); outline-offset:3px }
+.seg { display:grid; grid-template-columns:repeat(3,1fr); gap:8px } @media (max-width:520px) { .seg { grid-template-columns:1fr } }
+.seg label { cursor:pointer; padding:11px 10px; text-align:center; font:600 14px/1.3 var(--body); background:var(--page); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; min-height:48px }
+.seg input { position:absolute; opacity:0; pointer-events:none } .seg label:hover { border-color:#b3adaa }
+.seg label:has(input:checked) { border-color:var(--green-text); background:#243a1d; box-shadow:inset 0 -4px 0 var(--green) }
+.chatcmds { margin-top:22px; padding:14px 16px; background:var(--page); border:2px solid var(--raised) } .chatcmds h4 { font:700 15px var(--pix); margin:0 0 6px; color:var(--green-text); -webkit-font-smoothing:none }
+.chatcmds p { margin:0; font-size:14px; color:var(--muted) }
+.chatcmds dl { margin:12px 0 0; display:grid; grid-template-columns:max-content 1fr; gap:8px 14px; font-size:14px; align-items:baseline } .chatcmds dt { white-space:normal } .chatcmds dd { margin:0; color:var(--muted) }
+@media (max-width:520px) { .chatcmds dl { grid-template-columns:1fr; gap:2px } .chatcmds dd { margin-bottom:8px } }
+.sum { margin-left:auto; padding-right:26px; font:400 13px var(--body); color:var(--muted); -webkit-font-smoothing:antialiased; text-rendering:auto } details.adv summary { gap:10px }
+details.adv summary::after { margin-left:0 } details.adv .sum + * {}
+.mats .copy { margin-top:10px }
+.bots { margin-top:14px; display:none; gap:8px } .stage[data-state=building] .bots.on, .stage[data-state=done] .bots.on, .stage[data-state=stopped] .bots.on { display:grid }
+.bot { display:grid; grid-template-columns:minmax(0,10ch) 1fr 8ch; gap:10px; align-items:center; font-size:14px }
+.bot b { font:700 13px var(--pix); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; -webkit-font-smoothing:none } .bot em { font-style:normal; color:var(--muted); text-align:right }
+.bot .mini { height:12px; background:var(--page); border:2px solid var(--line); position:relative; overflow:hidden } .bot .mini i { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--green-hi); transition:width .6s linear }
+.bot .note { grid-column:1/-1; margin:-2px 0 2px; color:var(--gold); font-size:13px }
+
+/* build site */
+.stage .scene { position:relative; height:calc(var(--c)*5 + 74px); background:linear-gradient(#6fb4f7 0 62%,#a6d3fb); overflow:hidden; border:2px solid var(--page) }
+.stage .ground { position:absolute; left:0; right:0; bottom:0; height:34px; background:var(--grasstile) repeat-x; background-size:64px 28px }
+.stage .ground::after { content:''; position:absolute; left:0; right:0; top:28px; bottom:0; background:var(--dirt); background-size:64px 64px }
+.cloud { position:absolute; width:64px; height:16px; background:#fff; box-shadow:16px -12px 0 #fff, 32px 0 0 #fff, 8px 8px 0 #eef3ff; opacity:.95; animation:drift 40s linear infinite } .cloud.c2 { top:26px; left:-80px; animation-duration:55s; animation-delay:-20s } .cloud.c1 { top:12px; left:30% }
+@keyframes drift { to { transform:translateX(480px) } }
+.wall { position:absolute; left:50%; bottom:34px; width:calc(var(--c)*10); height:calc(var(--c)*5); transform:translateX(-50%) }
+.blk { position:absolute; width:var(--c); height:var(--c); background-size:100% 100%; image-rendering:pixelated; box-shadow:inset 0 0 0 1px rgba(0,0,0,.35); opacity:0 }
+.blk.on { opacity:1 } .blk.pop { animation:drop .35s steps(5) both }
+@keyframes drop { from { transform:translateY(-34px); opacity:0 } to { transform:none; opacity:1 } }
+.builder { position:absolute; bottom:34px; left:0; width:calc(var(--c)*1.6); height:calc(var(--c)*1.6); transition:left .6s steps(6); z-index:2 }
+.builder .steve { width:100%; height:100%; animation:bob .5s steps(2) infinite } .builder .pick { position:absolute; right:-52%; top:8%; width:78%; height:78%; transform-origin:12% 88%; animation:swing .6s steps(3) infinite }
+@keyframes bob { 50% { transform:translateY(-3px) } } @keyframes swing { 0%,100% { transform:rotate(-30deg) } 50% { transform:rotate(30deg) } }
+.stage[data-state=idle] .builder .pick, .stage[data-state=idle] .builder .steve, .stage[data-state=done] .builder .pick, .stage[data-state=stopped] .builder .pick, .stage[data-state=stopped] .builder .steve, .stage[data-state=ready] .builder .steve, .stage[data-state=ready] .builder .pick, .stage[data-state=analyzing] .builder .pick { animation:none }
+.stage[data-state=done] .builder .steve { animation:hop .5s steps(2) infinite } @keyframes hop { 50% { transform:translateY(-12px) } }
+.stage[data-state=analyzing] .builder .steve { animation:bob 1s steps(2) infinite }
+.stage[data-state=idle] .wall .blk.on, .stage[data-state=analyzing] .wall .blk, .stage[data-state=ready] .wall .blk { opacity:.14 }
+.scene .center { position:absolute; inset:0 0 34px 0; display:none; place-items:center; z-index:3 }
+.stage[data-state=error] .scene { background:linear-gradient(#3d4a39,#5a6a52) }
+.stage[data-state=error] .wall, .stage[data-state=error] .builder, .stage[data-state=error] .cloud { display:none }
+.stage[data-state=error] .center { display:grid } .creeper { width:132px; height:132px; animation:shake .25s steps(2) infinite } @keyframes shake { 50% { transform:translateX(3px) } }
+.confetti { position:absolute; inset:0; pointer-events:none; z-index:4 } .confetti i { position:absolute; top:-10px; width:8px; height:8px; animation:fall 2.6s steps(14) forwards }
+@keyframes fall { to { transform:translateY(240px) rotate(180deg); opacity:.2 } }
+.zzz { position:absolute; display:none; font:700 16px var(--pix); color:#fff; text-shadow:2px 2px #333; z-index:3; animation:bob 1.2s steps(2) infinite } .stage[data-state=stopped] .zzz { display:block }
+
+.msg { padding:18px 0 0 } .msg h3 { font:700 24px/1.3 var(--pix); margin:0 } .msg p { margin:6px 0 0; font-size:16px; color:var(--muted) }
+.stage[data-state=error] .msg h3 { color:var(--red-text) } .stage[data-state=done] .msg h3 { color:var(--green-text) }
+.msg ul { margin:12px 0 0; padding-left:22px; font-size:15px; color:#fff } .msg li { margin-top:6px }
+.xpwrap { margin-top:16px; display:none } .stage[data-state=building] .xpwrap, .stage[data-state=done] .xpwrap, .stage[data-state=stopped] .xpwrap { display:block }
+.xplevel { font:700 40px/1 var(--pix); color:var(--green-text); margin-bottom:8px }
+.xpbar { height:22px; background:var(--page); border:2px solid var(--line); position:relative; overflow:hidden }
+.xpfill { position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(#8fe063,#6cc349 45%,#3c8527); transition:width .6s linear }
+.xpbar::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(0,0,0,.5) 12px 14px) }
+.stage[data-state=building] .xpbar.indet .xpfill { width:30% !important; animation:slide 1.6s steps(12) infinite } @keyframes slide { from { left:-30% } to { left:100% } }
+.xpmeta { display:flex; justify-content:space-between; gap:12px; margin-top:10px; font-size:15px; color:var(--muted) }
+footer { max-width:1120px; margin:0 auto; padding:0 20px 40px; color:var(--faint); font-size:14px } footer button { all:unset; cursor:pointer; text-decoration:underline; color:var(--blue) } footer button:focus-visible { outline:3px solid var(--gold) }
+dialog { background:var(--card); color:var(--text); border:2px solid var(--red-hi); padding:26px; max-width:480px; width:calc(100% - 32px) } dialog::backdrop { background:rgba(0,0,0,.75) }
+dialog h3 { font:700 24px/1.3 var(--pix); margin:0 0 6px; display:flex; align-items:center; gap:14px } dialog h3 > span:first-child { width:44px; height:44px; flex:none; display:block } dialog h3 svg { width:100%; height:100% }
+dialog ul { padding-left:22px; font-size:16px; margin:16px 0 22px } dialog li { margin-top:6px } dialog form { display:flex; gap:12px; justify-content:flex-end }
+.hidden { display:none !important } .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important } }
+</style>
+</head>
+<body>
+<nav class="topnav"><div>
+  <div class="brand"><span class="logo" data-sprite="cubeGrass" aria-hidden="true"></span>Block Builder</div>
+  <div class="navtabs"><a href="/" aria-current="page">Build from a file</a><a href="/editor">Editor</a></div>
+  <small>Runs on this computer only</small>
+</div></nav>
+<div class="hero">
+  <h1>Turn a schematic into a real build</h1>
+  <p>Drop in your file, pick a spot, and watch it go up in your Minecraft world. No file? <a href="/editor" style="color:var(--green-text);font-weight:700">Draw one in the editor</a>.</p>
+</div>
+
+<main>
+  <div class="col">
+    <section class="panel" aria-labelledby="h-file">
+      <h2 id="h-file"><span data-sprite="cubeStone" aria-hidden="true" class="ic" style="width:30px;height:34px;display:inline-block"></span>Your build</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a build file or drop one here">
+        <div class="chest" id="chestIcon" aria-hidden="true"></div>
+        <div id="dropText"><b>Drop your build here</b><span>or click to pick a file. Works with .schem, .litematic, .schematic and .json</span></div>
+        <input type="file" id="fileInput" accept=".schem,.litematic,.schematic,.json" class="sr" tabindex="-1">
+      </div>
+      <div id="fileError" class="err" role="alert"></div>
+      <div id="tips"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-set">
+      <h2 id="h-set"><span data-sprite="map" aria-hidden="true" style="display:inline-block;width:28px;height:28px;flex:none"></span>Settings</h2>
+      <div class="tabs" role="radiogroup" aria-label="What to do">
+        <label><input type="radio" name="action" value="build" checked><span data-sprite="pickaxe" aria-hidden="true"></span><span>Build it<small>Put it in the world</small></span></label>
+        <label class="remove"><input type="radio" name="action" value="undo"><span data-sprite="tnt" aria-hidden="true"></span><span>Remove it<small>Take a build away</small></span></label>
+      </div>
+
+      <!-- 1. Connection -->
+      <div class="group" id="g-conn" role="group" aria-labelledby="gh-conn">
+        <div class="gh"><span class="num" aria-hidden="true">1</span><div><h3 id="gh-conn">Connection</h3><p>Which Minecraft server should the bots join?</p></div></div>
+        <div class="two">
+          <label class="field"><span>Server address</span><input type="text" id="host" placeholder="localhost" autocomplete="off"><span class="hint">Use <b>localhost</b> if the server runs on this computer.</span><span class="err" data-err="host"></span></label>
+          <label class="field"><span>Port</span><input type="number" id="port" placeholder="25565" inputmode="numeric"><span class="hint">Playing singleplayer? Use the port shown after "Open to LAN".</span><span class="err" data-err="port"></span></label>
+          <label class="field"><span>Minecraft version</span><input type="text" id="version" placeholder="detect automatically" autocomplete="off"><span class="hint">Leave empty unless it can't connect.</span><span class="err" data-err="version"></span></label>
+          <label class="field"><span>Sign in</span><select id="auth"><option value="">Offline (no account)</option><option value="microsoft">Microsoft account</option></select><span class="hint">Offline needs <code>online-mode=false</code> on the server.</span></label>
+        </div>
+        <div class="hint" id="cfgNote" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 2. Bots -->
+      <div class="group" id="g-bots" role="group" aria-labelledby="gh-bots">
+        <div class="gh"><span class="num" aria-hidden="true">2</span><div><h3 id="gh-bots">Bots</h3><p id="botsLead">Who does the building?</p></div></div>
+        <div class="field" id="countRow">
+          <span id="countLbl">How many bots?</span>
+          <div class="stepper" role="group" aria-labelledby="countLbl">
+            <button type="button" class="small" id="botsMinus" aria-label="One bot fewer">&minus;</button>
+            <input type="number" id="bots" min="1" max="8" value="1" inputmode="numeric" aria-labelledby="countLbl">
+            <button type="button" class="small" id="botsPlus" aria-label="One bot more">+</button>
+          </div>
+          <span class="hint" id="botsHint">More bots share one build, so it goes up faster.</span>
+        </div>
+        <div class="hint" id="botsNote" style="margin-top:10px"></div>
+        <div id="botNames" class="botnames"></div>
+        <span class="err" data-err="botNames" id="botErr"></span>
+        <div class="remind" id="remind">
+          <b id="remindHead">Before the bots join</b>
+          <p id="remindText">Run this once in the server console. Every bot name must be whitelisted<span id="remindOp"> and opped</span>, or the server turns it away.</p>
+          <pre id="remindCmds" tabindex="0" aria-label="Server commands"></pre>
+          <div class="remindrow"><button type="button" class="small" id="copyCmds">Copy commands</button><span class="hint" id="remindNote"></span></div>
+        </div>
+      </div>
+
+      <!-- 3. Mode -->
+      <div class="group" id="g-mode" role="group" aria-labelledby="gh-mode">
+        <div class="gh"><span class="num" aria-hidden="true">3</span><div><h3 id="gh-mode">Mode</h3><p>How should the bots build?</p></div></div>
+        <div class="modes" role="radiogroup" aria-labelledby="gh-mode">
+          <label><input type="radio" name="mode" value="" checked><span data-sprite="lever" aria-hidden="true"></span><span class="mt"><b>Quick build</b><small>Uses commands like <code>/fill</code>, so a whole house goes up in seconds. Exact blocks and directions.</small><i>Needs: the bot is an operator (op)</i></span></label>
+          <label><input type="radio" name="mode" value="place"><span data-sprite="pickaxe" aria-hidden="true"></span><span class="mt"><b>Like a player</b><small>Flies around and places blocks one by one, in creative mode. Slower, and it can't copy stair or log directions.</small><i>Needs: op (it switches itself to creative)</i></span></label>
+          <label><input type="radio" name="mode" value="survival"><span data-sprite="cubeStone" aria-hidden="true"></span><span class="mt"><b>Survival</b><small>No cheats. It takes blocks out of your chests, climbs temporary pillars to reach high spots and takes them down again.</small><i>Needs: chests with the blocks. No op</i></span></label>
+        </div>
+      </div>
+
+      <!-- 3b. Survival setup -->
+      <div class="group survival hidden" id="survivalBox" role="group" aria-labelledby="gh-surv">
+        <div class="gh"><span class="num" aria-hidden="true">3+</span><div><h3 id="gh-surv">Survival setup</h3><p>Where the blocks come from and who is in charge.</p></div></div>
+        <label class="field"><span>Your Minecraft name (the owner)</span><input type="text" id="owner" placeholder="Steve" autocomplete="off"><span class="hint" id="ownerHint">Only you can give the bots orders in the game chat. Without a name, the chat commands are off.</span><span class="err" data-err="owner"></span></label>
+
+        <div class="field" role="radiogroup" aria-labelledby="chestLbl">
+          <span id="chestLbl">Where are the supply chests?</span>
+          <div class="seg">
+            <label><input type="radio" name="chestMode" value="near" checked><span>Near the bot</span></label>
+            <label><input type="radio" name="chestMode" value="list"><span>These chests</span></label>
+            <label><input type="radio" name="chestMode" value="box"><span>Everything in an area</span></label>
+          </div>
+          <span class="hint" id="chestHint">It uses every chest within 16 blocks of where it joins.</span>
+        </div>
+        <label class="field hidden" id="chestsRow"><span>Chest positions (X Y Z)</span><input type="text" id="chests" placeholder="for example 100 64 200; 104 64 200" autocomplete="off"><span class="hint">Aim at the chest and use the Targeted Block coordinates in F3. Separate chests with a semicolon.</span><span class="err" data-err="chests"></span></label>
+        <label class="field hidden" id="chestAreaRow"><span>Two opposite corners of the area</span><input type="text" id="chestArea" placeholder="for example 90 60 190; 110 70 210" autocomplete="off"><span class="hint">Every chest and barrel inside the box counts.</span><span class="err" data-err="chestArea"></span></label>
+
+        <div class="two">
+          <label class="field"><span>Block for the pillars</span><input type="text" id="scaffoldBlock" placeholder="dirt" autocomplete="off"><span class="hint">Cheap and quick to break. It must not fall (no sand or gravel).</span><span class="err" data-err="scaffoldBlock"></span></label>
+          <label class="field"><span>Give up waiting after (minutes)</span><input type="number" id="waitTimeout" min="0" placeholder="never" inputmode="numeric"><span class="hint">When something is missing it waits for you. Empty means it waits as long as it takes.</span><span class="err" data-err="waitTimeout"></span></label>
+        </div>
+        <label class="check"><input type="checkbox" id="keepAtNight"><span><b>Keep building at night</b><span class="hint">Normally it waits by the chests until morning, away from monsters.</span></span></label>
+
+        <div class="mats" id="survMats" aria-live="polite"></div>
+
+        <div class="chatcmds">
+          <h4>If it runs out of something</h4>
+          <p>It builds everything else first, then says in the game chat what is missing and waits. Fill a chest, then type <code>!recheck</code>: it looks in the chests again and carries on. It also checks by itself every 10 minutes.</p>
+          <dl>
+            <dt><code>!recheck</code></dt><dd>look in the chests again</dd>
+            <dt><code>!status</code></dt><dd>how far it is, what it waits for</dd>
+            <dt><code>!pause</code> <code>!resume</code></dt><dd>stop and wait, then carry on</dd>
+            <dt><code>!skip oak_planks</code></dt><dd>build without that block</dd>
+            <dt><code>!stop</code></dt><dd>take the pillar down and leave</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- 4. Build area -->
+      <div class="group" id="g-area" role="group" aria-labelledby="gh-area">
+        <div class="gh"><span class="num" aria-hidden="true">4</span><div><h3 id="gh-area">Build area</h3><p id="areaLead">Where should it go, and how much of it?</p></div></div>
+        <div class="field" role="group" aria-labelledby="whereLbl">
+          <span id="whereLbl">Where to build</span>
+          <div class="coords" id="coords">
+            <label><span>East / West (X)</span><input type="number" id="ox" placeholder="100" inputmode="numeric"></label>
+            <label><span>Height (Y)</span><input type="number" id="oy" placeholder="64" inputmode="numeric"></label>
+            <label><span>North / South (Z)</span><input type="number" id="oz" placeholder="200" inputmode="numeric"></label>
+          </div>
+          <div class="hint">Press F3 in the game to see your coordinates. The lowest corner of the build goes here.</div>
+          <label class="check"><input type="checkbox" id="playerChk"><span><b>Build where a player is standing</b><span class="hint">They need to stand next to a bot.</span></span></label>
+          <input type="text" id="playerName" class="hidden" placeholder="Player name" autocomplete="off" aria-label="Player name" style="margin-top:8px">
+          <span class="err" data-err="origin"></span>
+        </div>
+        <label class="check danger" id="clearRow"><input type="checkbox" id="clearArea"><span><b>Clear the area first</b><span class="hint">Digs out everything inside the build's box, like trees and hills, so nothing pokes through.</span></span></label>
+        <div id="warnbox"></div>
+
+        <details class="adv" id="adv">
+          <summary><span class="ic" data-sprite="ruler" aria-hidden="true"></span>Build only part of it<span class="sum" id="partSum"></span></summary>
+          <div class="advbody">
+            <div class="two">
+              <label class="field"><span>Skip the bottom layers</span><input type="number" id="cutBelow" placeholder="0"><span class="hint">Handy to drop saved-in ground.</span><span class="err" data-err="cutBelow"></span></label>
+              <label class="field"><span>Skip the top layers above</span><input type="number" id="cutAbove" placeholder="none"><span class="err" data-err="cutAbove"></span></label>
+            </div>
+            <label class="field"><span>Only these layers</span><input type="text" id="layers" placeholder="for example 26-80" autocomplete="off"><span class="hint">Build a tall build in slices: 0-80, then 81-</span><span class="err" data-err="layers"></span></label>
+            <label class="check"><input type="checkbox" id="withAir"><span><b>Also clear the empty space inside</b><span class="hint">Removes what's in the gaps of the build.</span></span></label>
+            <label class="check"><input type="checkbox" id="skipUnknown"><span><b>Skip blocks this version doesn't know</b><span class="hint">Always on for schematics.</span></span></label>
+            <label class="check"><input type="checkbox" id="fresh"><span><b>Start over from the beginning</b><span class="hint">Ignore saved progress from an earlier run.</span></span></label>
+          </div>
+        </details>
+      </div>
+
+      <!-- 5. Speed -->
+      <div class="group" id="g-speed" role="group" aria-labelledby="gh-speed">
+        <div class="gh"><span class="num" aria-hidden="true">5</span><div><h3 id="gh-speed">Speed</h3><p>Slow down if the server lags.</p></div></div>
+        <label class="field"><span>Build speed</span>
+          <select id="speed"><option value="normal">Normal</option><option value="gentle">Gentle: for a laggy server</option><option value="custom">Custom</option></select></label>
+        <div id="customSpeed" class="hidden two">
+          <label class="field"><span>Pause between steps (ms)</span><input type="number" id="delay" min="0" placeholder="0"><span class="err" data-err="delay"></span></label>
+          <label class="field"><span>Steps before catching up</span><input type="number" id="syncEvery" min="1" placeholder="50"><span class="err" data-err="syncEvery"></span></label>
+          <label class="field"><span>Most blocks per second</span><input type="number" id="maxBps" min="1" placeholder="20000"><span class="err" data-err="maxBps"></span></label>
+        </div>
+        <label class="field hidden" id="rateRow"><span>Most blocks per second (all bots together)</span><input type="number" id="maxRate" min="1" placeholder="20" inputmode="numeric"><span class="hint">A shared speed limit, so several bots don't flood the server.</span><span class="err" data-err="maxRate"></span></label>
+        <label class="field" id="moveRow"><span>Moving around</span><select id="move"><option value="">Automatic: fly short hops, teleport far</option><option value="fly">Only fly</option><option value="tp">Always teleport</option></select></label>
+        <label class="check" id="forceRow"><input type="checkbox" id="noForceload"><span><b>Don't keep far-away areas loaded</b><span class="hint">Turns off the loading trick for big builds.</span></span></label>
+      </div>
+    </section>
+  </div>
+
+  <div class="side">
+    <section class="panel stage" id="stage" data-state="idle" aria-labelledby="h-run">
+      <h2 id="h-run"><span data-sprite="diamond" aria-hidden="true" style="display:inline-block;width:28px;height:28px;flex:none"></span>Build site</h2>
+      <div class="scene" aria-hidden="true">
+        <div class="cloud c1"></div><div class="cloud c2"></div>
+        <div class="wall" id="wall"></div>
+        <div class="builder" id="builder"><div class="steve" data-sprite="steve"></div><div class="pick" data-sprite="pickaxe"></div></div>
+        <div class="zzz" style="left:44%;top:30%">z z z</div>
+        <div class="center"><div class="creeper" data-sprite="creeper"></div></div>
+        <div class="ground"></div>
+        <div class="confetti" id="confetti"></div>
+      </div>
+      <div class="msg" aria-live="polite"><h3 id="msgTitle">Pick a build to start</h3><p id="msgText">Drop a file and I'll measure it.</p><ul id="msgList" class="hidden"></ul></div>
+      <div class="xpwrap">
+        <div class="xplevel" id="xpLevel" aria-hidden="true">0</div>
+        <div class="xpbar" id="xpBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Build progress"><div class="xpfill" id="xpFill"></div></div>
+        <div class="xpmeta"><span id="xpStage">&nbsp;</span><span id="xpEta"></span></div>
+        <div class="bots" id="botProg" aria-label="Progress of each bot"></div>
+      </div>
+      <div class="runrow">
+        <button class="go" id="runBtn" disabled>Build it</button>
+        <button class="danger hidden" id="stopBtn">Stop</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-stats">
+      <h2 id="h-stats"><span data-sprite="ruler" aria-hidden="true" style="display:inline-block;width:28px;height:28px;flex:none"></span>About your build</h2>
+      <div id="stats" class="stats" aria-live="polite"><div class="statempty">Nothing measured yet.</div></div>
+    </section>
+  </div>
+</main>
+
+<footer>Everything runs on this computer only. <button id="debugBtn" type="button">Copy debug info</button></footer>
+
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h3 id="confirmTitle"><span data-sprite="tnt" aria-hidden="true"></span><span id="confirmHead">Are you sure?</span></h3>
+  <ul id="confirmList"></ul>
+  <form method="dialog">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="ok" class="danger" id="confirmOk">Yes, do it</button>
+  </form>
+</dialog>
+
+<script src="/args.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+// ---------- pixel art ----------
+const PAL = { W:'#f2f2f2', w:'#c9c9c9', k:'#2b2b2b', '#':'#0d0d0d', e:'#157a70', C:'#4eead6', c:'#25b5a4', b:'#6d4f2b', B:'#9b7840', Y:'#fcdc47', y:'#c99a1c', P:'#eadfb4', p:'#c5b27a', g:'#79c05a', u:'#4aa0d9', R:'#d63a2c', r:'#e5574a', q:'#8c1f19', S:'#9a9a9a', s:'#6b6b6b', X:'#3b2417', F:'#c68e66', i:'#4a3aa8', m:'#8b5a3c', n:'#27a6ab', N:'#3d3f9e', z:'#6e6e6e', 1:'#7bc05e', 2:'#5da345', 3:'#3f7f31' }
+const SPRITES = {
+  pickaxe: ['................', '.....eeeeeee....', '...eeCCCCCCCee..', '..eCCCcccccCCCe.', '..eCCe.....eCCCe', '..ee.......eCCe.', '..........bB.ee.', '.........bB.....', '........bB......', '.......bB.......', '......bB........', '.....bB.........', '....bB..........', '...bB...........', '..bB............', '..b.............'],
+  clock: ['................', '.....yyyyyy.....', '...yyYYYYYYyy...', '..yYYWWWWWWYYy..', '..yYWWWWkWWWYy..', '.yYWWWWWkWWWWYy.', '.yYWWWWWkWWWWYy.', '.yYWWWWWkkkWWYy.', '.yYWWWWWWWWWWYy.', '.yYWWWWWWWWWWYy.', '..yYWWWWWWWWYy..', '..yYYWWWWWWYYy..', '...yyYYYYYYyy...', '.....yyyyyy.....', '................', '................'],
+  map: ['................', '.pppppppppppppp.', '.pPPPPPPPPPPPPp.', '.pPggPPPPPPPggp.', '.pPgggPPPPPPggp.', '.pPPPPRPPPRPPPp.', '.pPPPPPRPRPPPPp.', '.pPPPPPPRPPPPPp.', '.pPPPPPRPRPPPPp.', '.pPPPPRPPPRPPPp.', '.pPPPuuuPPPPPPp.', '.pPPuuuuuPPggPp.', '.pPPPPPPPPPgggp.', '.pppppppppppppp.', '................', '................'],
+  ruler: ['................', '................', '................', '................', '.yyyyyyyyyyyyyy.', '.yYYkYYYkYYYkYy.', '.yYYkYYYkYYYkYy.', '.yYYYYYYYYYYYYy.', '.yYYkYYkYYkYYYy.', '.yYYYYYYYYYYYYy.', '.yyyyyyyyyyyyyy.', '................', '................', '................', '................', '................'],
+  tnt: ['qqqqqqqqqqqqqqqq', 'qRRRRrRRRRRrRRRq', 'qRRrRRRRRrRRRRRq', 'qRRRRRRrRRRRrRRq', 'WWWWWWWWWWWWWWWW', 'WkkkWkWkWkkkWWWW', 'WWkWWkkkWWkWWWWW', 'WWkWWkkkWWkWWWWW', 'WWkWWkWkWWkWWWWW', 'WWkWWkWkWWkWWWWW', 'wwwwwwwwwwwwwwww', 'qqqqqqqqqqqqqqqq', 'qRRRrRRRRrRRRRRq', 'qRRRRRRrRRRRrRRq', 'qRrRRRRRRRrRRRRq', 'qqqqqqqqqqqqqqqq'],
+  diamond: ['................', '................', '.....eeeeee.....', '...eeCCWCCCee...', '..eCCCWCCCCCCe..', '..eCCCCCCCCcce..', '...eCCCCCCcce...', '....eCCCCcce....', '.....eCCcce.....', '......eCce......', '.......ee.......', '................', '................', '................', '................', '................'],
+  lever: ['................', '................', '....bB..........', '....bB..........', '.....bB.........', '.....bB.........', '......bB........', '......bB........', '.......bB.......', '..SSSSSSSSSSSS..', '..SSSSSSSSSSSS..', '..SssSSSSSSssS..', '..ssssssssssss..', '................', '................', '................'],
+  creeper: ['1222112222333221', '2211222332222121', '1222222222112222', '2223221222222233', '2213###22###3221', '2222###22###2222', '1222###22###2212', '232222####222232', '22212######22222', '22122######12222', '22222##22##22222', '12222##22##22322', '2223222222221122', '2222211222222222', '3222222233322212', '2212222222232222'],
+  steve: ['................', '....XXXXXXXX....', '....XXXXXXXX....', '....XFFFFFFX....', '....FWiFFiWF....', '....FFFFFFFF....', '....FFmmmmFF....', '...nnnnnnnnnn...', '...nnnnnnnnnn...', '...nnnnnnnnnn...', '...FnnnnnnnnF...', '...FnnnnnnnnF...', '....NNNNNNNN....', '....NNNNNNNN....', '....NNNNNNNN....', '....zzzzzzzz....']
+}
+function mulberry (a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+// An isometric block, drawn from 16x16 pixel faces in the current Minecraft style
+const grid = fill => Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => fill(x, y)))
+function blotch (base, tones, n, seed) {
+  const r = mulberry(seed); const g = grid(() => base)
+  for (let i = 0; i < n; i++) {
+    const w = 1 + Math.floor(r() * 3), h = 1 + Math.floor(r() * 2), x0 = Math.floor(r() * 16), y0 = Math.floor(r() * 16), t = tones[Math.floor(r() * tones.length)]
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x0 + x < 16 && y0 + y < 16) g[y0 + y][x0 + x] = t
+  }
+  return g
+}
+const GRID = {}
+GRID.stone = blotch('#858585', ['#7b7b7b', '#909090', '#767676'], 30, 7)
+GRID.dirt = blotch('#8b5f3d', ['#7c5232', '#98694a', '#704a2c'], 30, 3)
+GRID.grassTop = blotch('#79b24b', ['#6fa642', '#84bc55', '#689c3c'], 26, 9)
+GRID.grassSide = (() => {
+  const d = blotch('#8b5f3d', ['#7c5232', '#98694a', '#704a2c'], 30, 4); const gr = blotch('#79b24b', ['#6fa642', '#84bc55', '#689c3c'], 16, 12); const r = mulberry(21)
+  return d.map((row, y) => row.map((c, x) => (y < 3 || (y === 3 && r() < .7) || (y === 4 && r() < .3)) ? gr[y][x] : c))
+})()
+GRID.planks = grid((x, y) => {
+  const board = Math.floor(y / 4), line = y % 4 === 3, joint = (x === (board % 2 ? 4 : 11)) && !line
+  return line || joint ? '#8c6a3c' : (y % 4 === 0 ? '#c49d65' : (x + board * 5) % 9 === 0 && y % 4 === 1 ? '#a98048' : '#b8905a')
+})
+GRID.brick = grid((x, y) => {
+  const row = Math.floor(y / 4), ox = (row % 2) * 4, bx = (x + ox) % 8
+  if (y % 4 === 3 || bx === 7) return '#b9aea1'
+  return ['#96473a', '#a14f41', '#8c4034'][(Math.floor((x + ox) / 8) * 7 + row * 3) % 3]
+})
+const CUBES = { cubeGrass: [GRID.grassTop, GRID.grassSide], cubeStone: [GRID.stone, GRID.stone] }
+function cube (name) {
+  const [top, side] = CUBES[name]
+  const face = (g, shade) => { let o = ''; g.forEach((row, y) => row.forEach((c, x) => { o += `<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${c}"/>` })); return o + (shade ? `<rect width="16" height="16" fill="#000" opacity="${shade}"/>` : '') }
+  return `<svg viewBox="0 0 27.7 32" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" focusable="false">` +
+    `<g transform="matrix(.866 .5 -.866 .5 13.86 0)">${face(top)}</g>` +
+    `<g transform="matrix(.866 .5 0 1 0 8)">${face(side, .16)}</g>` +
+    `<g transform="matrix(.866 -.5 0 1 13.86 16)">${face(side, .34)}</g></svg>`
+}
+function sprite (name) {
+  if (CUBES[name]) return cube(name)
+  const rows = SPRITES[name]; let out = ''
+  rows.forEach((row, y) => {
+    row = row.padEnd(16, '.').slice(0, 16)
+    for (let x = 0; x < 16;) {
+      const ch = row[x]; if (ch === '.' || !PAL[ch]) { x++; continue }
+      let e = x; while (e < 16 && row[e] === ch) e++
+      out += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${PAL[ch]}"/>`; x = e
+    }
+  })
+  return `<svg viewBox="0 0 16 16" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${out}</svg>`
+}
+function gridUri (g) {
+  const h = g.length; let r = ''
+  g.forEach((row, y) => row.forEach((c, x) => { r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${c}"/>` }))
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 ${h}" width="64" height="${h * 4}" shape-rendering="crispEdges">${r}</svg>`)
+}
+const TEX = { dirt: gridUri(GRID.dirt), stone: gridUri(GRID.stone), planks: gridUri(GRID.planks), brick: gridUri(GRID.brick), grass: gridUri(GRID.grassSide.slice(0, 7)) }
+document.documentElement.style.setProperty('--dirt', `url("${TEX.dirt}")`)
+document.documentElement.style.setProperty('--grasstile', `url("${TEX.grass}")`)
+document.querySelectorAll('[data-sprite]').forEach(el => { el.innerHTML = sprite(el.dataset.sprite) })
+const chestIcon = $('chestIcon')
+const setChest = () => { if (!chestIcon.firstChild) chestIcon.innerHTML = sprite('cubeGrass') }
+setChest(false)
+
+// wall of blocks (10 x 5), built bottom row first
+const CELLS = 50
+const wall = $('wall'); const cells = []
+const ROWTEX = [TEX.stone, TEX.stone, TEX.planks, TEX.planks, TEX.brick]
+for (let i = 0; i < CELLS; i++) {
+  const row = Math.floor(i / 10), col = i % 10
+  const d = document.createElement('div'); d.className = 'blk'
+  d.style.left = `calc(var(--c) * ${col})`; d.style.bottom = `calc(var(--c) * ${row})`; d.style.backgroundImage = `url("${ROWTEX[row]}")`
+  wall.appendChild(d); cells.push(d)
+}
+function showBlocks (n, animate) {
+  const prev = cells.filter(c => c.classList.contains('on')).length
+  cells.forEach((c, i) => {
+    const on = i < n; c.classList.toggle('on', on)
+    c.classList.remove('pop'); if (on && animate && i >= prev) { void c.offsetWidth; c.classList.add('pop') }
+  })
+  const col = n >= CELLS ? 10.4 : Math.min(9, (n % 10)) + 0.4
+  $('builder').style.left = `calc(50% - var(--c) * 5 + var(--c) * ${col} - var(--c) * 0.6)`
+}
+showBlocks(0)
+
+// ---------- state ----------
+let file = null, running = false, status = 'idle', analysis = null, lastRunOpts = null
+let analyzeTimer = null, analyzeSeq = 0, lastAnalysisKey = '', logText = ''
+const VALUE_IDS = ['host', 'port', 'auth', 'version', 'move', 'cutBelow', 'cutAbove', 'layers', 'delay', 'syncEvery', 'maxBps', 'owner', 'chests', 'chestArea', 'scaffoldBlock', 'waitTimeout', 'maxRate']
+const BOOL_IDS = ['clearArea', 'withAir', 'skipUnknown', 'fresh', 'noForceload', 'keepAtNight']
+const SURVIVAL_IDS = ['owner', 'chests', 'chestArea', 'scaffoldBlock', 'waitTimeout', 'keepAtNight']
+let caps = { multiBot: false, maxRate: false, maxBots: 8 }
+let cfg = {}
+const action = () => document.querySelector('input[name=action]:checked').value
+const radio = name => (document.querySelector(`input[name=${name}]:checked`) || {}).value || ''
+const MAXB = () => (caps.multiBot ? Math.min(caps.maxBots || 8, McArgs.MAX_BOTS) : 1)
+
+// Bots: how many, and the name of each (an empty box uses the shown default)
+const baseName = () => (cfg.username && /^\w{1,16}$/.test(cfg.username) ? cfg.username : 'Builder')
+// Several bots only help when they place blocks themselves; quick build and remove are limited by the server, so they use one bot
+const usesCrew = () => ['place', 'survival'].includes(radio('mode')) && action() !== 'undo'
+const stepperCount = () => Math.max(1, Math.min(MAXB(), parseInt($('bots').value, 10) || 1))
+const botCount = () => (usesCrew() ? stepperCount() : 1)
+const defaultName = (i, n) => (n > 1 ? `${baseName().slice(0, 15)}${i + 1}` : baseName())
+const typedNames = () => Array.from(document.querySelectorAll('#botNames input')).map(i => i.value.trim())
+function botNames () { const n = botCount(); const t = typedNames(); return Array.from({ length: n }, (_, i) => t[i] || defaultName(i, n)) }
+const survival = () => radio('mode') === 'survival' && action() !== 'undo'
+
+function origin () {
+  if ($('playerChk').checked) { const n = $('playerName').value.trim().replace(/^@/, ''); return n ? '@' + n : '' }
+  const v = ['ox', 'oy', 'oz'].map(i => $(i).value.trim())
+  return v.every(Boolean) ? v.join(',') : ''
+}
+function opts () {
+  const o = { action: action(), fileId: file && file.id, origin: origin() }
+  for (const k of VALUE_IDS) o[k] = $(k).value.trim()
+  if (!usesCrew()) o.maxRate = ''
+  for (const k of BOOL_IDS) o[k] = $(k).checked
+  o.mode = action() === 'undo' ? '' : radio('mode')
+  const n = botCount(); const names = botNames()
+  o.bots = String(n)
+  if (n > 1) o.botNames = names.join(',')
+  else o.username = typedNames()[0] || ''
+  if (o.mode !== 'survival') for (const k of SURVIVAL_IDS) o[k] = typeof o[k] === 'boolean' ? false : ''
+  else {
+    const cm = radio('chestMode')
+    if (cm !== 'list') o.chests = ''
+    if (cm !== 'box') o.chestArea = ''
+  }
+  if (o.mode) o.move = o.mode === 'place' ? o.move : ''
+  else o.move = ''
+  const sp = $('speed').value
+  if (sp === 'gentle') Object.assign(o, { delay: '5', syncEvery: '20', maxBps: '5000' })
+  else if (sp === 'normal') Object.assign(o, { delay: '', syncEvery: '', maxBps: '' })
+  return o
+}
+const isDestructive = o => o.action === 'undo' || o.clearArea
+
+const MSG = {
+  origin: 'Use a player name, or whole numbers for X, Y and Z.', host: 'That server address has odd characters.', port: 'Use a port number from 1 to 65535.',
+  username: 'Use 1 to 16 letters, numbers or underscores.', version: 'Use a version like 1.21.11.', cutBelow: 'Use a whole number.', cutAbove: 'Use a whole number.',
+  layers: 'Try 26-80, 26- or -80.', delay: 'Use 0 or more.', syncEvery: 'Use 1 or more.', maxBps: 'Use 1 or more.',
+  owner: 'Use your Minecraft name: 1 to 16 letters, numbers or underscores.', chests: 'Write three numbers (X Y Z) for each chest, like 100 64 200; 104 64 200',
+  chestArea: 'Write two corners, three numbers each, like 90 60 190; 110 70 210', scaffoldBlock: 'Use a block name like dirt or cobblestone.', waitTimeout: 'Use a whole number of minutes (0 means wait forever).',
+  botNames: 'Each bot needs its own name: 1 to 16 letters, numbers or underscores.'
+}
+const fmtN = n => n == null ? '–' : n.toLocaleString()
+function fmtTime (s) {
+  if (s == null) return '–'
+  if (s < 45) return 'under a minute'
+  if (s < 5400) return 'about ' + Math.max(1, Math.round(s / 60)) + ' min'
+  return 'about ' + (s / 3600).toFixed(1) + ' hours'
+}
+const fmtBytes = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'
+
+// the name boxes: one for a single bot, one per bot for several (typed values survive a change of count)
+let renderedBots = 0
+function renderBotInputs () {
+  const n = botCount(); const box = $('botNames'); const old = typedNames(); renderedBots = n
+  box.classList.toggle('multi', n > 1)
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<label><span>${n > 1 ? `Bot ${i + 1} name` : 'Name of the bot'}</span><input type="text" autocomplete="off" spellcheck="false" maxlength="16" placeholder="${esc(defaultName(i, n))}" value="${esc(old[i] || '')}" aria-label="${n > 1 ? `Name of bot ${i + 1}` : 'Name of the bot'}"></label>`).join('')
+  box.querySelectorAll('input').forEach(el => { el.addEventListener('input', refresh) })
+}
+
+function serverCommands (o, names) {
+  const lines = names.map(n => `whitelist add ${n}`)
+  if (o.mode !== 'survival') lines.push(...names.map(n => `op ${n}`))
+  return lines
+}
+
+function refresh () {
+  if (botCount() !== renderedBots) renderBotInputs()
+  const o = opts()
+  const n = botCount(); const names = botNames()
+  const surv = survival(); const undo = o.action === 'undo'
+  const errors = McArgs.validate(o)
+  if (errors.username) { errors.botNames = errors.username; delete errors.username }
+  if (n === 1 && errors.botNames && !typedNames()[0]) delete errors.botNames
+  if (($('ox').value || $('oy').value || $('oz').value) && !$('playerChk').checked && !origin()) errors.origin = 'Fill in all three: X, Y and Z.'
+  document.querySelectorAll('[data-err]').forEach(el => { const k = el.dataset.err; el.textContent = errors[k] ? (MSG[k] && k !== 'origin' ? MSG[k] : errors[k]) : '' })
+  VALUE_IDS.forEach(k => $(k).classList.toggle('bad', Boolean(errors[k])))
+  document.querySelectorAll('#botNames input').forEach(i => i.classList.toggle('bad', Boolean(errors.botNames)))
+  $('bots').classList.toggle('bad', Boolean(errors.bots))
+  $('coords').classList.toggle('off', $('playerChk').checked)
+  $('playerName').classList.toggle('hidden', !$('playerChk').checked)
+  $('customSpeed').classList.toggle('hidden', $('speed').value !== 'custom')
+
+  // Bots
+  const crew = usesCrew()
+  $('countRow').classList.toggle('hidden', !caps.multiBot || !crew)
+  $('botsNote').textContent = caps.multiBot && !crew ? (undo ? 'Removing uses one bot.' : 'Quick build uses one bot: the server, not the bot, is the limit, so more bots wouldn\'t be faster. Pick "Like a player" or "Survival" under Mode to let several bots share the work.') : ''
+  $('bots').max = MAXB(); $('bots').value = stepperCount()
+  $('botsMinus').disabled = running || stepperCount() <= 1; $('botsPlus').disabled = running || stepperCount() >= MAXB()
+  $('botsLead').textContent = n > 1 ? `${n} bots will build together. Name them whatever you like.` : (caps.multiBot && crew ? 'One bot will build. Add more to share the work.' : 'The bot that joins your server.')
+  $('botsHint').textContent = n > 1 ? 'The bots take turns on 8 by 8 block areas of the build, so they stay out of each other\'s way.' : 'More bots share one build, so it goes up faster.'
+  $('rateRow').classList.toggle('hidden', !(crew && caps.maxRate))
+  const cmds = serverCommands(o, names)
+  $('remindHead').textContent = n > 1 ? 'Before the bots join' : 'Before the bot joins'
+  $('remindText').innerHTML = (n > 1 ? 'Every bot name must be ' : 'The bot\'s name must be ') + 'whitelisted' + (o.mode === 'survival' ? '. It doesn\'t need op in survival mode.' : ' <b>and opped</b>, or the server turns it away.') + ' Run this once in the server console:'
+  $('remindCmds').textContent = cmds.join('\n')
+  $('remindNote').textContent = o.auth === 'microsoft' ? 'Signing in with a Microsoft account? Use that account\'s Minecraft name.' : (o.mode === 'survival' ? 'Keep the bots in survival mode: gamemode survival ' + (n > 1 ? '<name>' : names[0]) : 'Offline sign-in also needs online-mode=false in server.properties.')
+
+  // Mode (not for removing: that is always done with commands)
+  $('g-mode').classList.toggle('hidden', undo)
+  $('survivalBox').classList.toggle('hidden', !surv)
+  const place = o.mode === 'place' || o.mode === 'survival'
+  $('clearArea').disabled = place || undo
+  if ($('clearArea').disabled) $('clearArea').checked = false
+  $('clearRow').classList.toggle('hidden', place && !undo)
+  $('clearRow').title = ''
+  $('moveRow').classList.toggle('hidden', o.mode !== 'place')
+  $('forceRow').classList.toggle('hidden', place)
+
+  // Survival setup
+  const cm = radio('chestMode')
+  $('chestsRow').classList.toggle('hidden', cm !== 'list'); $('chestAreaRow').classList.toggle('hidden', cm !== 'box')
+  $('chestHint').textContent = cm === 'list' ? 'Only the chests you list are used.' : cm === 'box' ? 'Every chest and barrel inside the box is used.' : 'It uses every chest within 16 blocks of where the bot joins.'
+  const ownerFromPlayer = $('playerChk').checked && $('playerName').value.trim().replace(/^@/, '')
+  $('ownerHint').textContent = !o.owner && ownerFromPlayer ? `Left empty, the owner is ${ownerFromPlayer} (the player you build next to).` : !o.owner ? 'Only you can give the bots orders in the game chat. With no name, the chat commands (like !recheck) are off.' : 'Only this player can give the bots orders in the game chat.'
+
+  // Build area
+  $('areaLead').textContent = surv ? 'Where should it go? Stay near the chests: it works best on flat, open ground.' : 'Where should it go, and how much of it?'
+  const part = [o.layers && `layers ${o.layers}`, o.cutBelow && `skip ${o.cutBelow} at the bottom`, o.cutAbove && `top cut at ${o.cutAbove}`].filter(Boolean)
+  $('partSum').textContent = part.join(', ') || 'everything'
+  const w = []
+  if (undo) w.push('<b>Removing sets every block of this build to air.</b> It can\'t bring back what was there before (trees, hills, other builds), and anything you changed inside the build area since is removed too. Use the same file, spot and layers as when you built it.')
+  if (o.clearArea) w.push('<b>This digs out everything</b> inside the build\'s box, from its lowest to its highest block. Trees, hills and other builds will be gone for good.')
+  $('warnbox').innerHTML = w.map(t => `<div class="warn"><span data-sprite="tnt" aria-hidden="true"></span>${t}</div>`).join('')
+  $('warnbox').querySelectorAll('[data-sprite]').forEach(el => { el.innerHTML = sprite(el.dataset.sprite) })
+
+  // Run button
+  $('runBtn').textContent = undo ? 'Remove this build' : 'Build it!'
+  $('runBtn').className = undo || o.clearArea ? 'danger' : 'go'
+  $('runBtn').disabled = running || !file || Object.keys(errors).length > 0
+  $('runBtn').classList.toggle('hidden', running)
+  $('stopBtn').classList.toggle('hidden', !running)
+  scheduleAnalyze()
+  if (!running && ['idle', 'analyzing', 'ready'].includes(status)) setStage(file ? (analysis ? 'ready' : 'analyzing') : 'idle')
+}
+
+// ---------- stage ----------
+const STAGE_TEXT = {
+  idle: ['Pick a build to start', 'Drop a file and I\'ll measure it.'],
+  analyzing: ['Measuring your build…', 'Counting blocks and working out the steps.'],
+  ready: ['Ready when you are', 'Check where it goes, then press the green button.'],
+  building: ['Building…', ''], done: ['Build finished!', ''], stopped: ['Paused', 'Progress is saved. Press the button again and I\'ll carry on where I stopped.']
+}
+let rotTimer = null, rotIdx = 0
+const ROT = {
+  connect: ['Knocking on the server door…', 'Joining the world…', 'Putting on the hard hat…'],
+  build: ['Mining stone…', 'Placing blocks…', 'Crafting walls…', 'Smelting glass…', 'Checking the blueprint…', 'Laying the foundation…', 'Hammering in the roof…'],
+  undo: ['Swinging the pickaxe…', 'Breaking blocks…', 'Clearing the site…', 'Sweeping up the dust…']
+}
+function setStage (st, title, text, list) {
+  const stage = $('stage'); stage.dataset.state = st
+  const d = STAGE_TEXT[st] || ['', '']
+  $('msgTitle').textContent = title ?? d[0]; $('msgText').textContent = text ?? d[1]
+  $('msgText').classList.toggle('hidden', !($('msgText').textContent))
+  const ul = $('msgList'); ul.classList.toggle('hidden', !list || !list.length); ul.innerHTML = (list || []).map(i => `<li>${esc(i)}</li>`).join('')
+  if (st !== 'building') clearInterval(rotTimer)
+}
+function startRotation (kind) {
+  clearInterval(rotTimer); rotIdx = 0
+  const list = () => ROT[kind]
+  const tick = () => { $('xpStage').textContent = list()[rotIdx++ % list().length] }
+  tick(); rotTimer = setInterval(tick, 2800)
+}
+function confetti () {
+  const c = $('confetti'); c.innerHTML = ''
+  const cols = ['#7cfc00', '#ffd84a', '#3fe0d0', '#f2751a', '#e0453a', '#fff']
+  for (let i = 0; i < 36; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % cols.length]; e.style.animationDelay = Math.random() * .8 + 's'; c.appendChild(e) }
+  setTimeout(() => { c.innerHTML = '' }, 4200)
+}
+
+// ---------- progress from the CLI's output (never shown as text) ----------
+const blankProg = () => ({ areas: null, pct: null, region: null, eta: '', connected: false, warnings: 0, placeFailed: 0, placed: 0, waiting: null, note: '' })
+const prog = blankProg()
+let perBot = {} // bot name -> its own progress, when the CLI prefixes lines with [Name]
+function resetProg () { Object.assign(prog, blankProg()); perBot = {} }
+function handleLine (line, p = prog) {
+  let m
+  if (/^Joined, Minecraft/.test(line)) p.connected = true
+  else if ((m = /^Region (\d+)\/(\d+)/.exec(line))) p.region = [Number(m[1]), Number(m[2])]
+  else if ((m = /^\s*\[(\d+)\/(\d+)\] ([\d.]+)%.*~(.+?) left/.exec(line))) { p.pct = Number(m[3]); p.eta = m[4]; p.connected = true }
+  else if ((m = /pass \d+: (\d+)\/(\d+)/.exec(line))) { p.pct = Math.min(99, 100 * m[1] / m[2]); p.connected = true }
+  else if ((m = /^Finished with (\d+) server warning/.exec(line))) p.warnings = Number(m[1])
+  else if ((m = /^Placed (\d+), already correct (\d+), failed (\d+)/.exec(line))) { p.placed = Number(m[1]); p.placeFailed = Number(m[3]) }
+  else if (/^(Done!|Undo done!)/.test(line)) p.pct = 100
+  // several bots (place and survival): "Progress: 120/400 blocks, 3/12 areas done" and "[Name] Area 4/12 (x .., z ..), 45 blocks"
+  else if ((m = /^Progress: (\d+)\/(\d+) blocks, (\d+)\/(\d+) areas done/.exec(line))) { p.pct = Math.min(99, 100 * m[1] / Math.max(1, m[2])); p.areas = [Number(m[3]), Number(m[4])]; p.connected = true }
+  else if ((m = /^Area (\d+)\/(\d+) /.exec(line))) { p.claims = (p.claims || 0) + 1; p.areaTotal = Number(m[2]); p.state = 'working'; p.connected = true }
+  else if (/^Finished\./.test(line)) p.state = 'done'
+  else if (/^End pass:/.test(line)) p.state = 'end'
+  else if (/^Disconnected/.test(line)) p.state = 'away'
+  else if (/^Back in\./.test(line)) p.state = 'working'
+  // survival mode
+  else if ((m = /^Placed (\d+)\/(\d+) blocks/.exec(line))) { p.pct = Math.min(99, 100 * m[1] / Math.max(1, m[2])); p.connected = true; p.waiting = null; p.note = '' }
+  else if ((m = /^\[chat\] I'm missing (.+?)\. Put them/.exec(line)) || (m = /^\[chat\] Still waiting for (.+?)\. Put them/.exec(line)) || (m = /^\[chat\] I still can't find (.+?)\. Type/.exec(line))) p.waiting = m[1]
+  else if (/^\s*Couldn't open the chest at /.test(line)) p.chestError = line.trim()
+  else if (/^Supply chests: opened [1-9]/.test(line)) { if (p.note === p.chestError) p.note = ''; p.chestError = '' }
+  else if (/^\[chat\] I couldn't (open|read) any supply chests/.test(line)) { p.waiting = null; p.note = p.chestError || line.slice(7) }
+  else if (/^\[chat\] (Got it|Thanks!)/.test(line)) { p.waiting = null; p.note = '' }
+  else if (/^\[chat\] It's getting dark/.test(line)) p.note = 'Waiting by the chests until morning.'
+  else if (/^\[chat\] Morning!/.test(line)) p.note = ''
+  else if (/^\[chat\] (I'm getting hurt|I died)/.test(line)) p.note = 'Stopped to stay safe. Type !resume in the game chat when it\'s safe.'
+  else if ((m = /^(\d+) block\(s\) not built:/.exec(line))) p.placeFailed = Number(m[1])
+}
+// With several bots the CLI may start a line with the bot's name: "[Builder2] ..." or "Builder2: ...".
+// Those lines feed that bot's own progress; the overall bar is their average.
+function botOf (line) {
+  const names = lastRunOpts && lastRunOpts.names
+  if (!names || names.length < 2) return null
+  const m = /^\[(\w{1,16})\]\s?(.*)$/.exec(line) || /^(\w{1,16}): (.*)$/.exec(line)
+  if (!m) return null
+  const name = names.find(x => x.toLowerCase() === m[1].toLowerCase())
+  return name ? { name, rest: m[2] } : null
+}
+let pend = ''
+function handleAny (line) {
+  const b = botOf(line)
+  if (!b) return handleLine(line)
+  const p = perBot[b.name] || (perBot[b.name] = blankProg())
+  handleLine(b.rest, p); p.seen = true
+  const all = Object.values(perBot)
+  prog.connected = all.some(x => x.connected) || prog.connected
+  prog.waiting = (all.find(x => x.waiting) || {}).waiting || null
+  prog.note = (all.find(x => x.note) || {}).note || ''
+  prog.placeFailed = all.reduce((a, x) => a + (x.placeFailed || 0), 0)
+  // overall bar: the crew's own "Progress:" line when there is one, else the average of the bots' own percentages
+  if (prog.areas == null && all.some(x => x.pct != null)) prog.pct = lastRunOpts.names.reduce((a, nm) => a + ((perBot[nm] && perBot[nm].pct) || 0), 0) / lastRunOpts.names.length
+}
+function ingest (text) {
+  logText += text
+  if (logText.length > 400000) logText = logText.slice(-200000)
+  pend += text
+  let i
+  while ((i = pend.search(/[\r\n]/)) >= 0) { handleAny(pend.slice(0, i)); pend = pend.slice(i + 1) }
+  renderProgress()
+}
+function niceEta (e) { return e ? e.replace(/\bmin\b/, 'min').trim() + ' left' : '' }
+function renderBots (done) {
+  const names = lastRunOpts && lastRunOpts.names
+  const box = $('botProg')
+  box.classList.toggle('on', Boolean(names && names.length > 1))
+  if (!names || names.length < 2) { box.innerHTML = ''; return }
+  const total = (prog.areas && prog.areas[1]) || Math.max(0, ...Object.values(perBot).map(p => p.areaTotal || 0))
+  box.innerHTML = names.map(nm => {
+    const p = perBot[nm]
+    const finished = p && p.state === 'done'
+    const doneAreas = !p ? 0 : finished ? (p.claims || 0) : Math.max(0, (p.claims || 0) - 1)
+    const pct = done ? 100 : p && p.pct != null && !total ? p.pct : total ? Math.min(100, 100 * doneAreas / total) : 0
+    const state = done ? 'done' : !p || !p.connected ? (prog.connected ? 'ready' : 'joining')
+      : finished ? 'done' : p.state === 'away' ? 'back soon' : p.state === 'end' ? 'last bits'
+      : p.pct != null && !total ? Math.floor(p.pct) + '%' : p.claims ? `${doneAreas} area${doneAreas === 1 ? '' : 's'}` : 'ready'
+    const note = !done && p && (p.waiting ? `Needs ${p.waiting}` : p.note)
+    return `<div class="bot"><b title="${esc(nm)}">${esc(nm)}</b><div class="mini" aria-hidden="true"><i style="width:${pct}%"></i></div><em>${state}</em>${note ? `<span class="note">${esc(note)}</span>` : ''}</div>`
+  }).join('')
+}
+function renderProgress () {
+  if (status !== 'building') return
+  const wasIndet = prog.pct == null
+  const pct = prog.pct ?? 0
+  $('xpFill').style.width = `calc((100% - 6px) * ${pct / 100})`
+  $('xpBar').classList.toggle('indet', wasIndet)
+  $('xpBar').setAttribute('aria-valuenow', Math.round(pct))
+  $('xpLevel').textContent = wasIndet ? '…' : Math.floor(pct) + '%'
+  $('xpEta').textContent = wasIndet ? '' : niceEta(prog.eta)
+  showBlocks(Math.floor(pct / 100 * CELLS), true)
+  renderBots(false)
+  const many = lastRunOpts && lastRunOpts.names && lastRunOpts.names.length > 1
+  const kind = !prog.connected ? 'connect' : (lastRunOpts && lastRunOpts.action === 'undo' ? 'undo' : 'build')
+  if (kind !== renderProgress.kind) { renderProgress.kind = kind; startRotation(kind) }
+  let area = prog.areas ? `${prog.areas[0]} of ${prog.areas[1]} areas done` : prog.region && prog.region[1] > 1 ? `Area ${prog.region[0]} of ${prog.region[1]}` : ''
+  if (prog.waiting) area = `It needs ${prog.waiting}. Put them in a chest, then type !recheck in the game chat.`
+  else if (prog.note) area = prog.note
+  $('msgTitle').textContent = !prog.connected ? (many ? 'Bots are joining the server…' : 'Joining the server…') : prog.waiting ? 'Waiting for materials' : (lastRunOpts && lastRunOpts.action === 'undo' ? 'Removing the build…' : many ? 'Building together…' : 'Building…')
+  $('msgText').textContent = area; $('msgText').classList.toggle('hidden', !area)
+}
+
+// ---------- errors, in plain words ----------
+// "whitelist add A, whitelist add B" for the bots of the last run (or the current settings)
+function cmdLine (prefix) { return ((lastRunOpts && lastRunOpts.names) || botNames()).map(x => prefix + x).join(', ') }
+function friendlyError (log, code) {
+  const t = log
+  const last = (t.split(/\r?\n/).filter(l => /^Error:/.test(l)).pop() || '').replace(/^Error:\s*/, '')
+  const R = [
+    [/ECONNREFUSED|connect ECONN|Can't reach|Cannot reach|couldn't connect/i, 'Can\'t reach the server', 'Nothing answered at that address.', ['Is Minecraft running, with your world open to LAN?', 'Check the server address and port under Connection.', 'Using ViaProxy? Make sure it\'s open, and point the port at it.']],
+    [/ENOTFOUND|EAI_AGAIN|getaddrinfo/i, 'That server address wasn\'t found', 'The name doesn\'t lead anywhere.', ['Check the spelling of "Server address" under Connection.', 'Running it on this computer? Use localhost.']],
+    [/ETIMEDOUT|ESOCKETTIMEDOUT|timed out|EHOSTUNREACH|ENETUNREACH/i, 'The server took too long to answer', 'It might be off, busy, or blocked by a firewall.', ['Check that the server is running.', 'Check the address and port under Connection.']],
+    [/whitelist/i, 'A bot isn\'t on the whitelist', 'The server turned a bot away at the door.', () => ['In the server console, run: ' + cmdLine('whitelist add '), 'The box under "Bots" has these ready to copy.']],
+    [/duplicate_login|logged in from another location|already (online|connected|logged)/i, 'That name is already on the server', 'A player or another bot is already using one of the bot names.', ['Give each bot its own name under Bots.', 'If a bot from an earlier run is still on the server, wait a moment or kick it.']],
+    [/No data available for version|not supported|unsupported|Unsupported protocol|protocol.*version/i, 'This Minecraft version isn\'t supported yet', 'The bot doesn\'t speak your server\'s version.', ['Pick a version under Connection, in "Minecraft version".', 'Try updating the tool: npm update mineflayer minecraft-protocol minecraft-data', 'Or run ViaProxy in between, and point the port at it.']],
+    [/Unknown block/i, 'The build uses blocks this version doesn\'t have', 'Some blocks in the file don\'t exist in your Minecraft version.', ['Turn on "Skip blocks this version doesn\'t know" under Build area, in "Build only part of it".']],
+    [/No supply chests found/i, 'I couldn\'t find your supply chests', 'Survival building takes its blocks from chests, and there were none where I looked.', ['Pick "These chests" under Survival setup and type their positions.', 'Or put the chests within 16 blocks of where the bot joins.']],
+    [/in (adventure|spectator) mode and can't place/i, 'The bot can\'t place blocks in this game mode', 'It needs to be in survival (or creative).', () => ['In the server console, run: ' + cmdLine('gamemode survival ')]],
+    [/scaffold-block .* (isn't a block|falls down)/i, 'That pillar block won\'t work', 'Pick a normal block that doesn\'t fall, like dirt or cobblestone.', ['Change "Block for the pillars" under Survival setup.']],
+    [/No origin/i, 'Tell me where to build', 'I need a spot in the world to put it.', ['Fill in X, Y and Z, or pick a player to build next to.']],
+    [/layer range has no blocks/i, 'Nothing left in those layers', 'Your layer settings cut away the whole build.', ['Check "Skip the bottom layers" and "Only these layers" under Build area.']],
+    [/not found|ENOENT/i, 'I lost the file', 'The uploaded file isn\'t where I left it.', ['Drop the file in again.']],
+    [/Not a|Cannot read|Invalid|unexpected end|not a .*schem|format|gzip|header/i, 'I can\'t read this file', 'It doesn\'t look like a working schematic or blueprint.', ['Use a .schem, .litematic, .schematic or .json file.', 'Try saving or downloading it again.']],
+    [/Disconnected|kicked|Kicked|end of stream|ECONNRESET|read ECONN/i, 'The bot got kicked out of the server', 'The connection dropped part way through.', () => ['Make sure every bot is opped (not needed in survival mode): ' + cmdLine('op '), 'Make sure the server allows offline logins (online-mode=false).', 'Press the button again to carry on where it stopped.']],
+    [/permission|not.*(an )?op|Unknown or incomplete command|don't have permission/i, 'A bot isn\'t an operator', 'It needs op rights to run building commands.', () => ['Every bot must be opped. In the server console, run: ' + cmdLine('op '), 'In a LAN world, turn on "Allow Cheats" when you open it to LAN.']]
+  ]
+  for (const [re, title, text, steps] of R) if (re.test(t)) return { title, text, steps: typeof steps === 'function' ? steps() : steps }
+  return { title: 'Something went wrong', text: last ? 'The builder stopped with this message: ' + last : 'The builder stopped before it finished.', steps: ['Press the button to try again; saved progress is kept.', 'Still stuck? Use "Copy debug info" at the bottom of the page.'] }
+}
+
+// ---------- run events ----------
+function onExit (m) {
+  clearInterval(rotTimer); renderProgress.kind = null
+  running = false; status = m.status
+  const undo = lastRunOpts && lastRunOpts.action === 'undo'
+  if (m.status === 'done') {
+    prog.pct = 100; showBlocks(CELLS, false); renderBots(true)
+    $('xpFill').style.width = 'calc(100% - 6px)'; $('xpLevel').textContent = '100%'; $('xpBar').classList.remove('indet'); $('xpEta').textContent = ''; $('xpStage').textContent = m.seconds ? `Took ${m.seconds < 60 ? m.seconds + ' sec' : Math.round(m.seconds / 60) + ' min'}` : ''
+    const notes = []
+    if (prog.warnings) notes.push(`The server complained ${prog.warnings} time${prog.warnings > 1 ? 's' : ''} along the way. It's worth a look in the world.`)
+    setStage('done', undo ? 'All cleared!' : 'Your build is ready!', undo ? 'The build was taken away.' : (lastRunOpts && lastRunOpts.origin ? `Go and see it at ${lastRunOpts.origin.startsWith('@') ? lastRunOpts.origin.slice(1) + '\'s spot' : lastRunOpts.origin.split(',').join(' ')}.` : 'Go and see it in your world.'), notes)
+    confetti()
+  } else if (m.status === 'stopped') {
+    showBlocks(Math.floor((prog.pct || 0) / 100 * CELLS), false); renderBots(false)
+    setStage('stopped'); $('xpStage').textContent = 'Paused'; $('xpEta').textContent = ''
+  } else if (prog.placeFailed && m.code === 2 && lastRunOpts && lastRunOpts.mode === 'survival') {
+    setStage('error', 'Done, but some blocks are missing', `${prog.placeFailed} block${prog.placeFailed > 1 ? 's' : ''} couldn't be placed: nothing to put ${prog.placeFailed > 1 ? 'them' : 'it'} against, out of reach, or skipped.`, ['Run it again: it only places what\'s still missing.', '"Copy debug info" at the bottom lists exactly which ones.'])
+  } else if (prog.placeFailed && m.code === 2) {
+    setStage('error', 'Done, but some blocks didn\'t fit', `${prog.placeFailed} block${prog.placeFailed > 1 ? 's' : ''} had nowhere to stand or couldn't be placed.`, ['Run it again to try those blocks once more.', 'Switch to "Quick build" under Mode; it has no such limits.'])
+  } else {
+    const e = friendlyError(logText, m.code)
+    setStage('error', e.title, e.text, e.steps)
+  }
+  refresh()
+}
+function connectEvents () {
+  const es = new EventSource('/api/events')
+  es.onmessage = ev => {
+    const m = JSON.parse(ev.data)
+    if (m.type === 'snapshot') {
+      logText = ''; pend = ''; resetProg(); ingest(m.text || '')
+      status = m.status
+      if (m.status === 'running') { running = true; setStage('building'); renderProgress.kind = null; renderProgress() }
+      else if (['done', 'failed', 'stopped'].includes(m.status) && m.text) { onExit({ status: m.status, code: m.status === 'done' ? 0 : 1, seconds: 0 }) }
+      refresh()
+    } else if (m.type === 'reset') { logText = ''; pend = ''; resetProg() }
+    else if (m.type === 'out') ingest(m.text)
+    else if (m.type === 'status') { status = m.status; running = m.status === 'running'; if (running) { setStage('building'); showBlocks(0); renderProgress.kind = null; renderProgress() } refresh() }
+    else if (m.type === 'exit') onExit(m)
+  }
+}
+
+// ---------- analysis ----------
+const ANALYSIS_KEYS = ['origin', 'mode', 'bots', 'botNames', 'cutBelow', 'cutAbove', 'layers', 'delay', 'maxBps', 'syncEvery', 'withAir', 'clearArea', 'version', 'skipUnknown', 'scaffoldBlock']
+function scheduleAnalyze () {
+  if (!file) return
+  const o = opts()
+  const key = JSON.stringify([file.id, o.action === 'undo', ANALYSIS_KEYS.map(k => o[k])])
+  if (key === lastAnalysisKey) return
+  lastAnalysisKey = key
+  clearTimeout(analyzeTimer); analyzeTimer = setTimeout(analyze, 350)
+}
+async function analyze () {
+  const o = opts()
+  if (Object.keys(McArgs.validate(o)).length) return
+  const seq = ++analyzeSeq
+  $('stats').classList.add('busy')
+  try {
+    if (survival()) {
+      // The material count is quick even for huge schematics; the full dry run isn't, so skip it for those.
+      const m = await loadMats(o)
+      if (seq !== analyzeSeq) return
+      if (m && m.status === 'done' && m.result.file.fileBlocks > BIG_ANALYZE) {
+        analysis = statsFromMats(m.result); renderStats(analysis); $('fileError').textContent = ''
+        $('tips').innerHTML = `<div class="tip"><span>This build is big (${fmtN(m.result.file.fileBlocks)} blocks), so the time is a very rough guess.</span></div>`
+        if (!running && ['analyzing', 'ready', 'idle'].includes(status)) setStage('ready')
+        $('stats').classList.remove('busy')
+        return
+      }
+    }
+    const r = await post('/api/analyze', { ...o, action: o.action === 'undo' ? 'undo' : 'build' })
+    if (seq !== analyzeSeq) return
+    // pillar and trip numbers from the material count (it also has a rough pillar guess for big builds)
+    if (r.survival && mats.state && mats.state.status === 'done' && mats.key === matsKey(o)) { const m = mats.state.result; r.survival.scaffoldPeak = m.scaffold ? m.scaffold.peak : 0; r.survival.trips = m.trips }
+    analysis = r; renderStats(r); $('fileError').textContent = ''
+    if (!running && ['analyzing', 'ready', 'idle'].includes(status)) setStage('ready')
+  } catch (e) {
+    if (seq !== analyzeSeq) return
+    analysis = null; renderMats()
+    $('fileError').textContent = friendlyFile(e.message)
+    $('stats').innerHTML = '<div class="statempty">I couldn\'t measure this build.</div>'; $('tips').innerHTML = ''
+    if (!running) setStage('error', 'I can\'t read this build', friendlyFile(e.message), ['Check the file type: .schem, .litematic, .schematic or .json.', 'Or change the settings that cut layers away.'])
+  }
+  $('stats').classList.remove('busy')
+}
+function friendlyFile (m) {
+  if (/layer range has no blocks/i.test(m)) return 'Your layer settings cut away the whole build.'
+  if (/Unknown block/i.test(m)) return 'This build has blocks your Minecraft version doesn\'t know. Turn on "Skip blocks this version doesn\'t know" under Build area, in "Build only part of it".'
+  if (/Unsupported file/i.test(m)) return 'That file type doesn\'t work. Use .schem, .litematic, .schematic or .json.'
+  if (/too big/i.test(m)) return 'That file is too big (the limit is 1 GB).'
+  return /\.|!/.test(m) ? m : m + '.'
+}
+const FLAGS = [[/--cut-below/g, '“Skip the bottom layers”'], [/--cut-above/g, '“Skip the top layers”'], [/--clear-area/g, '“Clear the area first”'], [/--origin/g, '“Where to build”'], [/--layers/g, '“Only these layers”'], [/--with-air/g, '“Also clear the empty space”'], [/--skip-unknown/g, '“Skip blocks this version doesn\'t know”']]
+function plain (s) { return FLAGS.reduce((t, [re, to]) => t.replace(re, to), s) }
+function statCard (icon, value, label) { return `<div class="stat slot"><span data-sprite="${icon}"></span><div><b>${value}</b><span class="l">${label}</span></div></div>` }
+// ---- survival material list (from /api/materials: counts big schematics without loading them) ----
+let mats = { key: '', state: null } // state: { status, progress, label, result, error }
+let matsTimer = null
+const MATS_KEYS = ['cutBelow', 'cutAbove', 'layers', 'withAir', 'scaffoldBlock', 'version', 'bots']
+function matsKey (o) { return JSON.stringify([file && file.id, MATS_KEYS.map(k => o[k])]) }
+// Starts (or keeps polling) the count for the current settings. Resolves with the finished state.
+function loadMats (o) {
+  const key = matsKey(o)
+  if (mats.key === key && mats.promise) return mats.promise
+  clearTimeout(matsTimer)
+  mats = { key, state: { status: 'running', progress: 0, label: 'Starting' } }
+  const body = { fileId: file.id }; MATS_KEYS.forEach(k => { body[k] = o[k] })
+  mats.promise = new Promise(resolve => {
+    const poll = async () => {
+      if (mats.key !== key) return resolve(null)
+      try { mats.state = await post('/api/materials', body) } catch (e) { mats.state = { status: 'error', error: e.message } }
+      if (mats.key !== key) return resolve(null)
+      renderMats()
+      if (mats.state.status === 'running') matsTimer = setTimeout(poll, 600)
+      else resolve(mats.state)
+    }
+    poll()
+  })
+  renderMats()
+  return mats.promise
+}
+// Item colour for the little swatch, guessed from the name (no game textures here).
+const SWATCH = [[/glass/, '#a9d8e8'], [/water|ice|diamond|prismarine/, '#3f76e4'], [/lava|magma|orange/, '#e0701a'], [/gold|yellow|honey|sand(?!stone)|hay/, '#e3c445'], [/sandstone/, '#d8cb94'],
+  [/dark_oak/, '#4a321b'], [/spruce/, '#6b4a2b'], [/birch/, '#d6c58b'], [/jungle/, '#a8754e'], [/acacia/, '#b3592d'], [/mangrove/, '#773632'], [/cherry/, '#e7b6ae'], [/bamboo/, '#c9b85a'], [/crimson/, '#7b2f4a'], [/warped/, '#2b7a72'], [/oak|planks|log|wood|fence|door|trapdoor|barrel|chest|bookshelf|crafting|lectern/, '#a3814c'],
+  [/red|nether_brick|brick/, '#a3372c'], [/green|leaves|moss|grass|cactus|kelp|vine|fern/, '#4f8a2e'], [/lime/, '#7fcc19'], [/blue|lapis/, '#3c44aa'], [/cyan/, '#16889a'], [/purple|amethyst|purpur/, '#8b4fbd'], [/magenta|pink/, '#d36ca7'], [/brown|dirt|mud|podzol|terracotta/, '#7a5534'],
+  [/black|obsidian|blackstone|coal|basalt/, '#25222a'], [/white|quartz|snow|calcite|bone|wool|concrete/, '#e9ecec'], [/deepslate|tuff/, '#4d4d51'], [/iron|light_gray|andesite|stone|cobble|gravel|furnace|smooth/, '#8d8d8d'], [/gray/, '#5a5d60'], [/torch|lantern|glowstone|lamp|campfire/, '#f2c14e']]
+function swatch (item) {
+  for (const [re, c] of SWATCH) if (re.test(item)) return c
+  let h = 0; for (const ch of item) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return `hsl(${h % 360} 35% 45%)`
+}
+const stacksText = i => i.stackSize <= 1 ? (i.count === 1 ? '1 (doesn\'t stack)' : `${fmtN(i.count)} (don't stack)`) : i.count < i.stackSize ? '' : `${fmtN(i.stacks)} × ${i.stackSize}${i.rest ? ' + ' + i.rest : ''}`
+function materialsList (r) {
+  const lines = r.items.map(i => `${i.count} ${i.name}`)
+  if (r.scaffold && r.scaffold.bring) lines.push(`${r.scaffold.bring} ${r.scaffold.name} (for the pillars, you get them back)`)
+  return lines
+}
+function materialsHtml (r) {
+  const sc = r.scaffold
+  const rows = r.items.map(i => `<tr><td><span class="sw" style="background:${swatch(i.item)}" aria-hidden="true"></span>${esc(i.name)}</td><td class="n"><b>${fmtN(i.count)}</b></td><td class="st">${stacksText(i)}</td></tr>`)
+  if (sc && sc.bring) rows.push(`<tr class="scaf"><td><span class="sw" style="background:${swatch(sc.block)}" aria-hidden="true"></span>${esc(sc.name)} <small>for the pillars</small></td><td class="n"><b>${fmtN(sc.bring)}</b></td><td class="st">${sc.how === 'rough' ? 'rough guess' : `${fmtN(sc.peak)} at once, ${sc.pillars === 1 ? '1 pillar' : fmtN(sc.pillars) + ' pillars'}`}; you get them back</td></tr>`)
+  const sum = `${fmtN(r.placements)} blocks to place by hand, ${fmtN(r.items.length)} kinds of item, ${fmtN(r.slots)} stacks${r.slots > 27 ? ` (about ${fmtN(Math.ceil(r.slots / 27))} single chests)` : ''}, about ${fmtN(r.trips)} ${r.trips === 1 ? 'trip' : 'trips'} to the chests.`
+  const notes = []
+  if (r.auto) notes.push(`${fmtN(r.auto)} need no item of their own: the top half of doors and tall plants, and bed heads, come with the other half.`)
+  if (r.multiCount) notes.push(`${fmtN(r.multiCount)} spots hold several of an item (candles, sea pickles, snow layers): one each is counted, and the bot places one.`)
+  if (r.waterlogged) notes.push(`${fmtN(r.waterlogged)} waterlogged blocks get placed dry.`)
+  if (r.air) notes.push(`${fmtN(r.air)} empty spaces need no item.`)
+  if (sc && sc.how === 'rough') notes.push('Too big to plan the pillars ahead, so that number is a rough guess (the tallest pillar, about the build\'s height).')
+  if (sc && sc.impossible && sc.impossible.length) notes.push('Heads-up: ' + sc.impossible.map(i => `${fmtN(i.count)} ${esc(i.reason)}`).join(', ') + '.')
+  notes.push('Counted on flat ground; the real plan is made from your world.')
+  const skip = r.unsupported.length ? `<div class="skip"><h4>The bot can't place these, so it skips them</h4><ul>${r.unsupported.map(u => `<li><b>${fmtN(u.count)}</b> ${esc(u.name)}: ${esc(u.reason)}${u.needs ? ` (you can do them by hand with ${esc(u.needs)})` : ''}</li>`).join('')}</ul></div>` : ''
+  return `<h3>Put these in the chests</h3><p class="msum">${sum}</p>` +
+    `<div class="tbl"><table><thead><tr><th>Item</th><th class="n">Amount</th><th>Stacks</th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="3">Nothing to place</td></tr>'}</tbody></table></div>` +
+    skip + notes.map(n => `<p>${n}</p>`).join('') +
+    '<div class="btns"><button type="button" class="small copy" id="copyMats">Copy list</button></div>'
+}
+function renderMats () {
+  const box = $('survMats')
+  const st = mats.state
+  if (!file) { box.innerHTML = '<h3>Put these in the chests</h3><p>Add a build file and the list of blocks to put in the chests shows up here.</p>'; return }
+  if (!st || st.status === 'running') {
+    const pct = st ? Math.round((st.progress || 0) * 100) : 0
+    box.innerHTML = `<h3>Put these in the chests</h3><p class="msum">Counting the blocks… ${pct}%${st && st.label ? ' · ' + esc(st.label) : ''}</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div><p>Big schematics take a few seconds. The page stays usable meanwhile.</p>`
+    return
+  }
+  if (st.status === 'error') { box.innerHTML = `<h3>Put these in the chests</h3><p>I couldn't count the blocks: ${esc(friendlyFile(st.error || 'unknown error'))}</p>`; return }
+  const r = st.result
+  box.innerHTML = materialsHtml(r)
+  $('copyMats').onclick = async () => { try { await navigator.clipboard.writeText(materialsList(r).join('\n')); $('copyMats').textContent = 'Copied!' } catch { $('copyMats').textContent = 'Couldn\'t copy' } setTimeout(() => { if ($('copyMats')) $('copyMats').textContent = 'Copy list' }, 1500) }
+}
+// Stat cards for survival mode straight from the material count, for builds too big for the full dry run.
+const BIG_ANALYZE = 3000000 // blocks: above this the page doesn't run the full dry run
+function statsFromMats (m) {
+  const sc = m.scaffold || { peak: 0 }
+  return {
+    size: m.file.fileSize, blocks: m.file.fileBlocks, placements: m.placements, notes: [],
+    survival: { scaffoldPeak: sc.peak, trips: m.trips },
+    seconds: m.placements * 0.7 + (sc.placed ?? sc.peak * 2) * 1.5 + m.trips * 25
+  }
+}
+function renderStats (r) {
+  const undo = r.undoPositions != null
+  const cards = []
+  if (r.size) cards.push(statCard('ruler', r.size.join(' × '), 'wide · tall · deep'))
+  cards.push(statCard('cubeGrass', fmtN(undo ? r.undoPositions : r.blocks), undo ? 'blocks to remove' : 'blocks in the build'))
+  if (r.placements != null) cards.push(statCard('pickaxe', fmtN(r.placements), 'blocks to place by hand'))
+  else cards.push(statCard('pickaxe', fmtN(r.commands), undo ? 'removal steps' : 'building steps'))
+  if (r.regions != null) cards.push(statCard('map', fmtN(r.regions), r.regions === 1 ? 'area to visit' : 'areas to visit'))
+  if (r.clearSpaces) cards.push(statCard('tnt', fmtN(r.clearSpaces), 'spaces dug out first'))
+  if (r.survival) cards.push(statCard('cubeStone', r.survival.scaffoldPeak ? fmtN(r.survival.scaffoldPeak) : 'none', r.survival.scaffoldPeak ? 'pillar blocks needed at once (reused)' : 'pillars needed'))
+  if (r.survival) cards.push(statCard('map', fmtN(r.survival.trips), r.survival.trips === 1 ? 'trip to the chests' : 'trips to the chests'))
+  cards.push(statCard('clock', fmtTime(r.seconds), 'rough time'))
+  renderMats()
+  $('stats').innerHTML = cards.join('')
+  $('stats').querySelectorAll('[data-sprite]').forEach(el => { el.innerHTML = sprite(el.dataset.sprite) })
+  const tips = []
+  for (const n of r.notes) {
+    const m = /--cut-below (\d+)/.exec(n)
+    if (/^(Keeping layers|\(origin|\(--clear)/.test(n)) continue
+    tips.push(`<div class="tip"><span>${esc(plain(n))}</span>${m && !$('cutBelow').value ? `<button type="button" class="small" data-cut="${m[1]}">Skip those layers</button>` : ''}</div>`)
+  }
+  $('tips').innerHTML = tips.join('')
+  $('tips').querySelectorAll('[data-cut]').forEach(b => b.onclick = () => { $('cutBelow').value = b.dataset.cut; $('adv').open = true; refresh() })
+}
+
+// ---------- upload ----------
+async function post (url, body) {
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(j.error || res.statusText)
+  return j
+}
+async function upload (f) {
+  $('fileError').textContent = ''
+  $('dropText').innerHTML = `<b>Uploading ${esc(f.name)}…</b><span>${fmtBytes(f.size)}</span>`
+  setChest(true)
+  try {
+    const res = await fetch('/api/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })
+    const j = await res.json()
+    if (!res.ok) throw new Error(j.error)
+    file = j; analysis = null; lastAnalysisKey = ''
+    $('drop').classList.add('loaded')
+    $('dropText').innerHTML = `<b>${esc(j.name)}</b><span>${fmtBytes(j.size)} · drop another file to swap it</span>`
+    $('stats').innerHTML = '<div class="statempty">Measuring…</div>'
+    status = 'analyzing'; setStage('analyzing'); showBlocks(0)
+    refresh()
+  } catch (e) {
+    file = null; setChest(false); $('drop').classList.remove('loaded')
+    $('dropText').innerHTML = '<b>Drop your build here</b><span>or click to pick a file. Works with .schem, .litematic, .schematic and .json</span>'
+    $('fileError').textContent = friendlyFile(e.message)
+    refresh()
+  }
+}
+const drop = $('drop')
+drop.onclick = () => $('fileInput').click()
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click() } }
+$('fileInput').onchange = e => { if (e.target.files[0]) upload(e.target.files[0]); e.target.value = '' }
+;['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); setChest(true) }))
+;['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); if (!file) setChest(false) }))
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]))
+window.addEventListener('dragover', e => e.preventDefault()); window.addEventListener('drop', e => e.preventDefault())
+
+// ---------- run / stop ----------
+function confirmDanger (o) {
+  const items = []
+  if (o.action === 'undo') items.push('Every block this build placed will be set back to <b>air</b>.', 'What was there before (trees, hills, other builds) will not come back.', 'Anything you changed inside the build area since is removed too.')
+  if (o.clearArea && o.action === 'build') items.push('Everything inside the build\'s box (trees, hills, other builds) is dug out <b>first</b>.', 'This can\'t be undone.')
+  $('confirmHead').textContent = o.action === 'undo' ? 'Remove this build?' : 'Dig out the area and build?'
+  $('confirmList').innerHTML = items.map(i => `<li>${i}</li>`).join('')
+  $('confirmOk').textContent = o.action === 'undo' ? 'Yes, remove it' : 'Yes, dig and build'
+  const d = $('confirm')
+  return new Promise(resolve => { d.onclose = () => resolve(d.returnValue === 'ok'); d.returnValue = ''; d.showModal() })
+}
+$('runBtn').onclick = async () => {
+  const o = opts()
+  if (isDestructive(o) && !(await confirmDanger(o))) return
+  lastRunOpts = { ...o, names: botCount() > 1 ? botNames() : null }; resetProg(); logText = ''
+  try { await post('/api/run', { ...o, dryRun: false }) } catch (e) { setStage('error', 'I couldn\'t start', friendlyFile(e.message), []) }
+}
+$('stopBtn').onclick = async () => { $('xpStage').textContent = 'Saving progress…'; await post('/api/stop', {}) }
+$('debugBtn').onclick = async () => {
+  const text = `Block Builder debug info\nstatus: ${status}\n\n${logText}`
+  try { await navigator.clipboard.writeText(text); $('debugBtn').textContent = 'Copied!' } catch { $('debugBtn').textContent = 'Couldn\'t copy' }
+  setTimeout(() => { $('debugBtn').textContent = 'Copy debug info' }, 1500)
+}
+
+document.querySelectorAll('input, select').forEach(el => { if (el.type !== 'file') { el.addEventListener('input', refresh); el.addEventListener('change', refresh); el.addEventListener('change', saveSettings) } })
+
+// ---------- remembered settings (the editor reads and writes the same ones) ----------
+const SETTINGS = 'blockbuilder.settings'
+const KEEP_IDS = [...VALUE_IDS, 'ox', 'oy', 'oz', 'playerName', 'bots', 'speed']
+let savedMode = false
+function saveSettings () {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS) || '{}') || {}
+    for (const k of KEEP_IDS) s[k] = $(k).value
+    s.playerChk = $('playerChk').checked; s.mode = radio('mode') || 'command'; s.chestMode = radio('chestMode')
+    localStorage.setItem(SETTINGS, JSON.stringify(s))
+  } catch {}
+}
+function loadSettings () {
+  try {
+    const s = JSON.parse(localStorage.getItem(SETTINGS) || 'null')
+    if (!s) return
+    for (const k of KEEP_IDS) if (typeof s[k] === 'string' && s[k] !== '' && $(k)) $(k).value = s[k]
+    $('playerChk').checked = !!s.playerChk
+    const m = s.mode === 'command' ? '' : s.mode
+    const r = document.querySelector(`input[name=mode][value="${m}"]`); if (r) { r.checked = true; savedMode = true }
+    const c = s.chestMode && document.querySelector(`input[name=chestMode][value="${s.chestMode}"]`); if (c) c.checked = true
+  } catch {}
+}
+loadSettings()
+
+// ---------- a build sent from the editor: /?file=<id> ----------
+async function openFromEditor () {
+  const id = new URLSearchParams(location.search).get('file')
+  if (!id) return
+  try {
+    const r = await fetch('/api/file?id=' + encodeURIComponent(id)); const j = await r.json()
+    if (!r.ok) throw new Error(j.error)
+    file = j; analysis = null; lastAnalysisKey = ''
+    $('drop').classList.add('loaded')
+    $('dropText').innerHTML = `<b>${esc(j.name)}</b><span>From the editor · drop another file to swap it</span>`
+    $('stats').innerHTML = '<div class="statempty">Measuring…</div>'
+    status = 'analyzing'; setStage('analyzing'); showBlocks(0); setChest(true)
+    refresh()
+  } catch (e) { $('fileError').textContent = friendlyFile(e.message) }
+  history.replaceState(null, '', '/')
+}
+const setBots = n => { $('bots').value = Math.max(1, Math.min(MAXB(), n)); renderBotInputs(); refresh(); saveSettings() }
+$('botsMinus').onclick = () => setBots(stepperCount() - 1)
+$('botsPlus').onclick = () => setBots(stepperCount() + 1)
+$('bots').addEventListener('change', () => setBots(stepperCount()))
+$('copyCmds').onclick = async () => {
+  try { await navigator.clipboard.writeText($('remindCmds').textContent); $('copyCmds').textContent = 'Copied!' } catch { $('copyCmds').textContent = 'Select and copy' }
+  setTimeout(() => { $('copyCmds').textContent = 'Copy commands' }, 1500)
+}
+Promise.all([
+  fetch('/api/defaults').then(r => r.json()).catch(() => ({})),
+  fetch('/api/capabilities').then(r => r.json()).catch(() => ({ multiBot: false }))
+]).then(([c, k]) => {
+  cfg = c || {}; caps = k || caps
+  if (Object.keys(cfg).length) $('cfgNote').textContent = 'Anything you leave blank uses your saved settings (mcbuild.config.json).'
+  for (const id of ['host', 'port', 'version']) if (cfg[id]) $(id).placeholder = String(cfg[id])
+  if (['place', 'survival'].includes(cfg.mode) && radio('mode') === '' && !savedMode) document.querySelector(`input[name=mode][value=${cfg.mode}]`).checked = true
+  renderBotInputs(); refresh()
+})
+renderBotInputs(); renderMats(null); refresh(); connectEvents(); openFromEditor()
+</script>
+</body>
+</html>

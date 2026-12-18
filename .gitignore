@@ -1,0 +1,20 @@
+node_modules/
+*.progress.json
+*.progress.json.tmp
+mcbuild.config.json
+.ui-uploads/
+*.survival.json
+*.bots.json
+*.bots.json.tmp
+
+.DS_Store
+src/ui/local-blocks.png
+
+# Local secrets and authentication caches
+.env
+.env.*
+!.env.example
+!.env.sample
+.minecraft/
+.auth/
+*.log
